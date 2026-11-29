@@ -168,8 +168,53 @@
     .linkrow { display:flex; gap:8px; margin-top:10px; }
     .linkrow input { flex:1; min-width:0; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12px; color:var(--sub); font-family:inherit; }
     .linkrow button { border:none; background:var(--accent); color:#fff; border-radius:8px; padding:8px 12px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
-    .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--accent); color:#fff; padding:12px 18px; border-radius:10px; font-size:14px; font-weight:600; z-index:20; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--accent); color:#fff; padding:12px 18px; border-radius:10px; font-size:14px; font-weight:600; z-index:40; }
     .toast.bad { background:var(--red); }
+    .st-offen { background:var(--bluebg); color:var(--blue); }
+    .st-zugewiesen { background:rgba(124,58,237,.10); color:#7c3aed; }
+    .st-abgelehnt { background:var(--orangebg); color:var(--orange); }
+    .ride .rt { display:flex; flex-direction:column; gap:3px; margin-bottom:12px; }
+    .ride .rt-row { display:flex; align-items:flex-start; gap:8px; font-size:14px; color:var(--sub); line-height:1.35; }
+    .ride .rt-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+    .brand-logo { display:block; height:60px; width:auto; max-width:80%; margin:0 auto 12px; }
+
+    /* ---- Neuer Auftrag (gleiche Felder wie in der App) ---- */
+    .tabs-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:24px; }
+    .tabs-row .tabs { margin-bottom:0; }
+    .new-btn { border:none; background:var(--green); color:#fff; border-radius:20px; padding:10px 20px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .form-modal { max-width:620px; padding:22px; }
+    .form-title { font-size:22px; font-weight:700; margin-bottom:14px; }
+    .fs { border:1px solid var(--border); background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; }
+    .fs legend { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:0 6px; }
+    .fs label { display:block; font-size:12px; font-weight:600; color:var(--sub); text-transform:uppercase; letter-spacing:.4px; margin-top:12px; }
+    .fs label:first-of-type { margin-top:4px; }
+    .fs input:not([type=radio]):not([type=checkbox]), .fs select, .fs textarea {
+      display:block; width:100%; margin-top:6px; border:1px solid var(--border); border-radius:8px; background:#f3f4f6;
+      padding:10px 12px; font-size:15px; font-family:inherit; color:var(--text); text-transform:none; letter-spacing:0; font-weight:400; }
+    .fs textarea { min-height:72px; resize:vertical; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .row2 > label { margin-top:12px !important; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .chips button { border:1px solid var(--border); background:#f3f4f6; color:var(--sub); border-radius:14px; padding:5px 12px; font-size:13px; cursor:pointer; font-family:inherit; }
+    .chips button.on { border-color:var(--accent); background:rgba(15,23,42,.07); color:var(--accent); font-weight:600; }
+    .seg { display:flex; background:#f3f4f6; border-radius:8px; padding:3px; margin-top:8px; }
+    .seg label { flex:1; margin:0 !important; text-align:center; text-transform:none; letter-spacing:0; }
+    .seg input { display:none; }
+    .seg span { display:block; padding:8px 0; border-radius:6px; font-size:14px; font-weight:600; color:var(--sub); cursor:pointer; }
+    .seg input:checked + span { background:var(--accent); color:#fff; }
+    .sub-card { background:#f3f4f6; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-top:8px; }
+    .sub-card .sub-title { font-size:13px; font-weight:700; margin-bottom:4px; }
+    .sub-card select, .sub-card input { background:#fff !important; }
+    .check-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .check-list label { display:flex; align-items:center; gap:6px; margin:0 !important; border:1px solid var(--border); border-radius:16px;
+      padding:6px 12px; font-size:14px; text-transform:none; letter-spacing:0; font-weight:500; color:var(--text); cursor:pointer; background:#fff; }
+    .nf-hint { font-size:12px; color:var(--muted); margin-top:6px; }
+    .nf-draft { background:var(--bluebg); color:var(--blue); border-radius:10px; padding:10px 14px; font-size:14px; font-weight:600; margin-bottom:12px; }
+    .nf-draft a { color:var(--text); }
+    .nf-actions { display:flex; gap:10px; align-items:center; margin-top:6px; }
+    .nf-actions .login-btn { margin-top:0; flex:1; }
+    .btn-sec { border:1px solid var(--border); background:var(--card); color:var(--sub); border-radius:10px; padding:14px 16px; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; }
+    @media (max-width: 560px) { .row2 { grid-template-columns:1fr; gap:0; } }
 
     @media (max-width: 720px) {
       body { padding:16px; }
@@ -224,10 +269,13 @@
       </div>
       <img class="logo" src="../partner/logo.webp" alt="Trip Companion" />
     </div>
-    <div class="tabs">
-      <button class="tab on" data-tab="rides" type="button">Fahrten</button>
-      <button class="tab" data-tab="duty" type="button">Dienstzeit der Fahrer</button>
-      <button class="tab" data-tab="hours" type="button">Stunden (Woche)</button>
+    <div class="tabs-row">
+      <div class="tabs">
+        <button class="tab on" data-tab="rides" type="button">Fahrten</button>
+        <button class="tab" data-tab="duty" type="button">Dienstzeit der Fahrer</button>
+        <button class="tab" data-tab="hours" type="button">Stunden (Woche)</button>
+      </div>
+      <button class="new-btn" id="newBtn" type="button">+ Neuer Auftrag</button>
     </div>
     <div class="day-title" id="dayTitle"></div>
     <div class="day-sub" id="daySub"></div>
@@ -282,7 +330,7 @@
       <div class="pcard drv hidden" id="pDriver">
         <div id="pPhoto"></div>
         <div class="hello" id="pHello"></div>
-        <div class="hello-sub">Ich bin heute Ihr Fahrer.</div>
+        <div class="hello-sub" id="pHelloSub">Ich bin heute Ihr Fahrer.</div>
       </div>
       <div class="pcard hidden" id="pDetails">
         <div class="lbl">Fahrt im Überblick</div>
@@ -299,10 +347,97 @@
         <div id="pTermHint" class="hint-right hidden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="pTermHintText"></span></div>
       </div>
       <div class="pcard hidden" id="pContact">
-        <div class="lbl">Kontakt zum Fahrer</div>
+        <div class="lbl" id="pContactLbl">Kontakt zum Fahrer</div>
         <a class="call" id="pCall" href="#">Fahrer anrufen</a>
       </div>
     </div>
+  </div>
+
+  <!-- Neuer Auftrag: gleiche Felder und Logik wie "Neuer Auftrag" in der App -->
+  <div class="overlay" id="newOverlay">
+    <form class="modal form-modal" id="newForm" autocomplete="off" novalidate>
+      <button class="close" id="newClose" type="button">×</button>
+      <div class="form-title">Neuer Auftrag</div>
+      <div id="nfDraft" class="nf-draft hidden">Entwurf wiederhergestellt · <a href="#" id="nfReset">Neu beginnen</a></div>
+
+      <fieldset class="fs"><legend>Auftrag</legend>
+        <label>Auftragsnummer *<input name="order_number" placeholder="z.B. PF-2026-001" style="text-transform:uppercase"></label>
+        <label>Auftraggeber<input name="client_name" placeholder="Name des Auftraggebers"></label>
+        <div class="chips" id="nfPartnerChips"></div>
+        <div class="nf-hint" id="nfPartnerHint"></div>
+        <div class="row2">
+          <label>Telefon Auftraggeber<input name="client_phone" type="tel" placeholder="+43..."></label>
+          <label>Preis der Fahrt (€)<input name="price" inputmode="decimal" placeholder="z.B. 120,00"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="fs"><legend>Gast</legend>
+        <label>Name des Gastes *<input name="passenger_name" placeholder="Name (für Abholschild)"></label>
+        <label>Telefon Gast<input name="passenger_phone" type="tel" placeholder="+43..."></label>
+      </fieldset>
+
+      <fieldset class="fs"><legend>Strecke</legend>
+        <div class="seg">
+          <label><input type="radio" name="booking_type" value="strecke" checked><span>Strecke</span></label>
+          <label><input type="radio" name="booking_type" value="stunden"><span>Stundenbuchung</span></label>
+        </div>
+        <label>Startpunkt *<input name="pickup" list="nfAddr-pickup" placeholder="z.B. Bregenz"></label>
+        <datalist id="nfAddr-pickup"></datalist>
+        <div class="chips" data-place-for="pickup"></div>
+        <div id="nfTerminal" class="hidden">
+          <div class="seg">
+            <label><input type="radio" name="terminal" value="1"><span>Terminal 1</span></label>
+            <label><input type="radio" name="terminal" value="2"><span>Terminal 2</span></label>
+          </div>
+          <div class="nf-hint" id="nfTerminalHint"></div>
+        </div>
+        <div id="nfRoute">
+          <label>Ziel *<input name="destination" list="nfAddr-destination" placeholder="z.B. Zieladresse"></label>
+          <datalist id="nfAddr-destination"></datalist>
+          <div class="chips" data-place-for="destination"></div>
+          <label>Zwischenziel<input name="intermediate_stop" list="nfAddr-intermediate_stop" placeholder="Optional"></label>
+          <datalist id="nfAddr-intermediate_stop"></datalist>
+        </div>
+        <div class="row2">
+          <label>Datum *<input name="date" type="date"></label>
+          <label>Uhrzeit *<input name="time" type="time"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="fs"><legend>Passagiere</legend>
+        <div class="row2">
+          <label>Personenanzahl *<input name="passenger_count" type="number" min="1" value="1"></label>
+          <label>Anzahl Kinder<input name="children_count" type="number" min="0" max="10" placeholder="0"></label>
+        </div>
+        <div id="nfChildren"></div>
+      </fieldset>
+
+      <fieldset class="fs"><legend>Flug &amp; Fahrzeug</legend>
+        <label>Flugnummer<input name="flight_number" placeholder="z.B. LH1234" style="text-transform:uppercase"></label>
+        <label>Anzahl Autos<input name="vehicle_count" type="number" min="0" max="10" value="1"></label>
+        <div id="nfCars"></div>
+        <datalist id="nfVehList"></datalist>
+      </fieldset>
+
+      <fieldset class="fs"><legend>Sonstiges</legend>
+        <label>Kundenwunsch<textarea name="customer_request" placeholder="Wünsche des Kunden..."></textarea></label>
+        <label>Notiz für den Fahrer<textarea name="notes" placeholder="z.B. Blitzer, Sondereingang..."></textarea></label>
+      </fieldset>
+
+      <fieldset class="fs"><legend>Zuweisung</legend>
+        <label>Hauptfahrer<select name="driver_id" id="nfDriver"></select></label>
+        <div id="nfExtrasWrap" class="hidden">
+          <label>Weitere Fahrzeuge (Gepäckwagen)</label>
+          <div class="check-list" id="nfExtras"></div>
+        </div>
+      </fieldset>
+
+      <div id="nfErr" class="login-err hidden" style="margin:4px 0 12px"></div>
+      <div class="nf-actions">
+        <button type="button" class="btn-sec" id="nfClear">Formular leeren</button>
+        <button type="submit" class="login-btn" id="nfSubmit">Auftrag erstellen</button>
+      </div>
+    </form>
   </div>
 
   <script>
@@ -312,9 +447,25 @@
     const POLL_MS = 30000
     const DOW = ['Mo','Di','Mi','Do','Fr','Sa','So']
     const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
-    // Dieselben Fahrten, die auch das Hotel sieht (ab Annahme durch den Fahrer).
-    const VISIBLE = ['angenommen','unterwegs','angekommen','an_bord','abgeschlossen']
-    const STAGE = { angenommen:1, unterwegs:2, angekommen:3, an_bord:4, abgeschlossen:5 }
+    // Alle laufenden und erledigten Fahrten (ohne Storno/Problem). Der Live-Link kann schon
+    // vor der Fahrer-Zuweisung raus, daher auch offen/zugewiesen/abgelehnt.
+    const VISIBLE = ['offen','zugewiesen','abgelehnt','angenommen','unterwegs','angekommen','an_bord','abgeschlossen']
+    // Stufe 0 = noch kein Fahrer hat angenommen (Gast sieht "Your driver will be assigned soon").
+    const STAGE = { offen:0, zugewiesen:0, abgelehnt:0, angenommen:1, unterwegs:2, angekommen:3, an_bord:4, abgeschlossen:5 }
+    const TC_PHONE = '+4981313566535'
+    const ZRH_LABEL = 'Flughafen Zürich (ZRH)'
+    // Wie in der App (src/utils/constants.ts): Schnellauswahl Orte + eigene Fahrzeuge.
+    const PLACE_PRESETS = [
+      { label: 'ZRH', value: ZRH_LABEL },
+      { label: 'Lech', value: 'Lech am Arlberg' },
+      { label: 'Aurelio', value: 'Hotel Aurelio, Lech am Arlberg' },
+    ]
+    const FLEET = [
+      { plate: 'DAHTC133', type: 'V-Klasse' },
+      { plate: 'DAHTC27', type: 'V-Klasse' },
+      { plate: 'DAHTC41', type: 'S-Klasse' },
+    ]
+    const LUGGAGE_VAN = 'Luggage Van'
     const TERMINALS = {
       '1': { img: '../terminal1.jpg', spot: 'at Coffee Shop Spettacolo', hint: 'TO YOUR RIGHT' },
       '2': { img: '../terminal2.jpg', spot: 'at Coffee Stoor', hint: 'TO YOUR RIGHT' },
@@ -354,7 +505,7 @@
     function fmtDateTime(iso){ return iso ? fmtDate(new Date(iso)) + ' ' + fmtTime(iso) : '—' }
     function fmtDateLong(d){ return DOW[(d.getDay()+6)%7]+', '+d.getDate()+'. '+MONTHS[d.getMonth()]+' '+d.getFullYear() }
     function fmtDur(mins){ const h = Math.floor(mins/60), m = Math.round(mins%60); return h+'h '+String(m).padStart(2,'0')+'m' }
-    function statusLabel(s){ return {angenommen:'Angenommen',unterwegs:'Unterwegs',angekommen:'Angekommen',an_bord:'Gast an Bord',abgeschlossen:'Abgeschlossen'}[s] || s }
+    function statusLabel(s){ return {offen:'Offen',zugewiesen:'Zugewiesen',abgelehnt:'Abgelehnt',angenommen:'Angenommen',unterwegs:'Unterwegs',angekommen:'Angekommen',an_bord:'Gast an Bord',abgeschlossen:'Abgeschlossen'}[s] || s }
     function initials(n){ return (n||'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase() || '·' }
     function withTerminal(loc, t){ return (loc || '—') + (t ? ' · Terminal ' + t + (TERMINALS[t] ? ', ' + TERMINALS[t].spot : '') : '') }
     function intlPhone(raw){
@@ -390,14 +541,15 @@
     // Auftrag aus der DB → gleiche Felder wie get_partner_orders (Hotel-Ansicht).
     function toView(o){
       const d = o.drivers || null
-      const done = o.status === 'abgeschlossen'
+      // Wie Gast/Hotel: Fahrerdaten erst nach Annahme, nicht mehr nach Abschluss.
+      const done = o.status === 'abgeschlossen' || !STAGE[o.status]
       const team = (o.order_drivers || []).filter(x => x.role === 'gepaeck').length
       const veh = (Array.isArray(o.vehicles) ? o.vehicles : []).filter(v => String(v || '').trim())
       const vehLuggage = veh.filter(v => /luggage|gepäck|gepaeck/i.test(v)).length
       return Object.assign({}, o, {
         order_id: o.id,
         hotel_name: o.partners ? o.partners.name : '',
-        stage: STAGE[o.status] || 1,
+        stage: STAGE[o.status] || 0,
         driver_name: d ? d.name : null,
         driver_first_name: done || !d ? null : ((d.first_name || '').trim() || (d.name || '').split(' ')[0]),
         driver_phone: done || !d ? null : d.phone,
@@ -426,9 +578,9 @@
 
     async function loadOrders(){
       const [o, p, d] = await Promise.all([
-        api('orders?select=' + ORDER_SELECT + '&partner_id=not.is.null&status=in.(' + VISIBLE.join(',') + ')&order=scheduled_at'),
-        api('partners?select=id,name&order=name'),
-        api('drivers?select=id,name,is_active&order=name'),
+        api('orders?select=' + ORDER_SELECT + '&status=in.(' + VISIBLE.join(',') + ')&order=scheduled_at'),
+        api('partners?select=id,name,email,is_active&order=name'),
+        api('drivers?select=id,name,is_active,vehicle_type,license_plate&order=name'),
       ])
       orders = (o || []).map(toView)
       partners = p || []
@@ -560,10 +712,24 @@
         const c = el('div', 'ride')
         const time = o.booking_type === 'stunden' && o.scheduled_until
           ? fmtTime(o.scheduled_at) + ' – ' + fmtTime(o.scheduled_until) : fmtTime(o.scheduled_at)
-        c.append(el('div', 'time', time), el('div', 'name', o.passenger_name || 'Gast'), el('div', 'hotel', o.hotel_name))
+        c.append(el('div', 'time', time), el('div', 'name', o.passenger_name || 'Gast'))
+        // Abholort und Ziel gleich unter dem Namen.
+        const rt = el('div', 'rt')
+        ;[['var(--blue)', withTerminal(o.pickup_location, o.terminal)],
+          ['var(--green)', o.booking_type === 'stunden' ? 'Stundenbuchung' : (o.destination || '—')]].forEach(([color, text]) => {
+          const row = el('div', 'rt-row'), dot = el('span', 'rt-dot')
+          dot.style.background = color
+          row.append(dot, el('span', null, text))
+          rt.appendChild(row)
+        })
+        c.append(rt, el('div', 'hotel', o.hotel_name || 'Ohne Hotel'))
         const pill = el('span', 'pill st-' + o.status)
         pill.append(el('span', 'pdot'), statusLabel(o.status))
         c.appendChild(pill)
+        c.onclick = () => openPopup(o.order_id)
+        cards.appendChild(c)
+        // Erinnerung nur bei Fahrten für ein Hotel.
+        if (!o.partner_id) return
 
         const r = el('div', 'remind')
         r.appendChild(el('div', 'remind-q', 'Hast du schon den Link an das Hotel rausgeschickt?'))
@@ -580,9 +746,6 @@
           o.partner_link_forwarded ? '✓ Hotel hat den Link an den Gast weitergeleitet' : 'Hotel: Link noch nicht an den Gast weitergeleitet'))
         r.onclick = (e) => e.stopPropagation()
         c.appendChild(r)
-
-        c.onclick = () => openPopup(o.order_id)
-        cards.appendChild(c)
       })
       area.innerHTML = ''
       area.appendChild(cards)
@@ -697,14 +860,16 @@
     }
 
     function fillPopup(o){
-      const stage = o.stage || 1
+      const stage = o.stage ?? 1
       buildSteps($('pSteps'), ['Informiert','Unterwegs','Angekommen'], Math.min(stage, 3), [null, o.unterwegs_at, o.angekommen_at])
       $('pGuestSteps').classList.toggle('hidden', stage < 3)
       buildSteps($('pGSteps'), ['An Bord','Angekommen'], Math.max(stage - 3, 0), [o.an_bord_at, null])
 
       $('aNr').textContent = o.order_number || '—'
       $('aHotel').textContent = o.hotel_name || '—'
-      $('aDriver').textContent = o.driver_name || '—'
+      $('aDriver').textContent = o.driver_name
+        ? o.driver_name + (o.status === 'zugewiesen' ? ' (noch nicht angenommen)' : o.status === 'abgelehnt' ? ' (abgelehnt)' : '')
+        : '—'
       $('aMail').textContent = o.tracking_email_sent_at ? 'gesendet ' + fmtDateTime(o.tracking_email_sent_at) : (o.hotel_link_sent ? 'manuell erledigt' : 'noch nicht')
       $('aFwd').textContent = o.partner_link_forwarded ? 'Ja' : 'Nein'
       if (o.tracking_token){
@@ -714,22 +879,36 @@
         $('aLinkRow').classList.add('hidden')
       }
 
+      // Ansicht wie beim Gast: ohne angenommenen Fahrer Logo + Trip-Companion-Nummer.
+      const done = o.status === 'abgeschlossen'
       const hasDriver = !!o.driver_first_name
-      const phone = hasDriver ? intlPhone(o.driver_phone) : ''
-      $('pDriver').classList.toggle('hidden', !hasDriver)
-      $('pDetails').classList.toggle('hidden', !hasDriver)
+      const pending = !done && !hasDriver
+      const phone = hasDriver ? intlPhone(o.driver_phone) : (pending ? TC_PHONE : '')
+      $('pDriver').classList.toggle('hidden', done)
+      $('pDetails').classList.toggle('hidden', done)
       $('pContact').classList.toggle('hidden', !phone)
+      if (!done) $('pSummary').textContent = rideSummary(o)
+      const slot = $('pPhoto')
       if (hasDriver){
         $('pHello').textContent = 'Hallo, ich bin ' + o.driver_first_name + '.'
-        $('pSummary').textContent = rideSummary(o)
-        const slot = $('pPhoto')
+        $('pHelloSub').textContent = 'Ich bin heute Ihr Fahrer.'
         const fallback = () => { slot.textContent = ''; slot.appendChild(el('div', 'photo-fb', initials(o.driver_first_name))) }
         slot.textContent = ''
         if (o.driver_photo_url){
           const img = el('img', 'photo'); img.src = o.driver_photo_url; img.onerror = fallback
           slot.appendChild(img)
         } else fallback()
-        if (phone){ $('pCall').href = 'tel:' + phone; $('pCall').textContent = 'Fahrer anrufen · ' + phone }
+      } else if (pending){
+        $('pHello').textContent = 'Fahrer wird in Kürze zugeteilt.'
+        $('pHelloSub').textContent = 'Name und Foto erscheinen hier, sobald die Fahrt bestätigt ist.'
+        slot.textContent = ''
+        const logo = el('img', 'brand-logo'); logo.src = '../partner/logo.webp'; logo.alt = 'Trip Companion'
+        slot.appendChild(logo)
+      }
+      if (phone){
+        $('pContactLbl').textContent = hasDriver ? 'Kontakt zum Fahrer' : 'Fragen zur Fahrt? (Gast sieht diese Nummer)'
+        $('pCall').href = 'tel:' + phone
+        $('pCall').textContent = (hasDriver ? 'Fahrer anrufen · ' : 'Trip Companion anrufen · ') + (phone === TC_PHONE ? '+49 8131 3566535' : phone)
       }
       $('pPickup').textContent = withTerminal(o.pickup_location, o.terminal)
       const via = o.booking_type !== 'stunden' ? (o.intermediate_stop || '').trim() : ''
@@ -757,6 +936,319 @@
 
     function openPopup(id){ openId = id; const o = orders.find(x => x.order_id === id); if (!o) return; fillPopup(o); $('overlay').classList.add('show') }
     function closePopup(){ openId = null; $('overlay').classList.remove('show') }
+
+    // ---------------- Neuer Auftrag (wie CreateOrderScreen in der App) ----------------
+    const NF_DRAFT_KEY = 'tc-admin:new-order-draft:v1'
+    const nf = () => $('newForm').elements
+    let nfPartnerId = null
+    // Radio-Gruppe setzen; leerer Wert = nichts ausgewählt.
+    function setRadio(name, value){ $('newForm').querySelectorAll('input[name="' + name + '"]').forEach(r => { r.checked = r.value === value }) }
+
+    // Wiener Zeit ↔ UTC (wie src/utils/dates.ts): unabhängig von der Zeitzone des Browsers.
+    function lastSundayUtc(y, m){ const d = new Date(Date.UTC(y, m + 1, 0, 1)); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.getTime() }
+    function viennaOffsetMin(ms){ const y = new Date(ms).getUTCFullYear(); return ms >= lastSundayUtc(y, 2) && ms < lastSundayUtc(y, 9) ? 120 : 60 }
+    function viennaToIso(date, time){
+      const [y, mo, d] = date.split('-').map(Number), [h, mi] = time.split(':').map(Number)
+      const wall = Date.UTC(y, mo - 1, d, h, mi)
+      return new Date(wall - viennaOffsetMin(wall - 3600000) * 60000).toISOString()
+    }
+    function viennaNow(){
+      const v = new Date(Date.now() + viennaOffsetMin(Date.now()) * 60000).toISOString()
+      return { date: v.slice(0, 10), time: v.slice(11, 16) }
+    }
+    // "120", "120,5", "1.234,50 €" → Zahl; leer → null; ungültig → NaN (wie src/utils/format.ts).
+    function parsePrice(input){
+      const s = String(input || '').trim().replace(/\s|€|eur|chf/gi, '')
+      if (!s) return null
+      const n = Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s)
+      return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN
+    }
+    function vehicleSuggestions(){
+      const byPlate = new Map()
+      const add = (plate, type) => {
+        const p = String(plate || '').trim(); if (!p) return
+        const key = p.toUpperCase().replace(/[\s-]/g, '')
+        const t = String(type || '').trim() || null
+        const prev = byPlate.get(key)
+        if (!prev) byPlate.set(key, { plate: p, type: t })
+        else if (!prev.type && t) byPlate.set(key, { plate: prev.plate, type: t })
+      }
+      FLEET.forEach(f => add(f.plate, f.type))
+      drivers.filter(d => d.is_active).forEach(d => add(d.license_plate, d.vehicle_type))
+      return [...byPlate.values()].map(v => v.type ? v.plate + ' – ' + v.type : v.plate).concat([LUGGAGE_VAN])
+    }
+
+    function nfRead(){
+      const f = nf()
+      return {
+        order_number: f.order_number.value, client_name: f.client_name.value, partner_id: nfPartnerId,
+        client_phone: f.client_phone.value, price: f.price.value,
+        passenger_name: f.passenger_name.value, passenger_phone: f.passenger_phone.value,
+        booking_type: f.booking_type.value || 'strecke', pickup: f.pickup.value, terminal: f.terminal.value || null,
+        destination: f.destination.value, intermediate_stop: f.intermediate_stop.value, date: f.date.value, time: f.time.value,
+        passenger_count: f.passenger_count.value, children_count: f.children_count.value,
+        children: [...$('nfChildren').querySelectorAll('.sub-card')].map(r => ({
+          age: r.querySelector('.c-age').value === '' ? null : Number(r.querySelector('.c-age').value),
+          seat: r.querySelector('.c-seat').value || null,
+        })),
+        flight_number: f.flight_number.value, vehicle_count: f.vehicle_count.value,
+        vehicles: [...$('nfCars').querySelectorAll('input')].map(i => i.value),
+        customer_request: f.customer_request.value, notes: f.notes.value,
+        driver_id: f.driver_id.value || null,
+        extras: [...$('nfExtras').querySelectorAll('input:checked')].map(c => c.value),
+      }
+    }
+
+    function nfWrite(d){
+      const f = nf(), now = viennaNow()
+      ;['order_number','client_name','client_phone','price','passenger_name','passenger_phone','pickup','destination',
+        'intermediate_stop','flight_number','customer_request','notes'].forEach(k => { f[k].value = d[k] || '' })
+      nfPartnerId = d.partner_id || null
+      setRadio('booking_type', d.booking_type || 'strecke')
+      setRadio('terminal', d.terminal || '')
+      f.date.value = d.date || now.date
+      f.time.value = d.time || now.time
+      f.passenger_count.value = d.passenger_count || '1'
+      f.children_count.value = d.children_count || ''
+      f.vehicle_count.value = d.vehicle_count != null && d.vehicle_count !== '' ? d.vehicle_count : '1'
+      nfFillDrivers(d.driver_id || '')
+      nfRenderChildren(d.children || [])
+      nfRenderCars(d.vehicles && d.vehicles.length ? d.vehicles : [''])
+      nfRenderExtras(d.extras || [])
+      nfSync()
+    }
+
+    function nfSave(){ try { localStorage.setItem(NF_DRAFT_KEY, JSON.stringify(nfRead())) } catch (e) {} }
+    function nfClearDraft(){ try { localStorage.removeItem(NF_DRAFT_KEY) } catch (e) {} }
+    function nfReset(){ nfClearDraft(); $('nfDraft').classList.add('hidden'); $('nfErr').classList.add('hidden'); nfWrite({}) }
+
+    function nfResize(list, count, blank){
+      const n = Math.min(Math.max(parseInt(count) || 0, 0), 10)
+      const next = list.slice(0, n)
+      while (next.length < n) next.push(blank())
+      return next
+    }
+
+    function nfRenderChildren(list){
+      const box = $('nfChildren'); box.innerHTML = ''
+      list.forEach((c, i) => {
+        const card = el('div', 'sub-card')
+        card.appendChild(el('div', 'sub-title', 'Kind ' + (i + 1)))
+        const row = el('div', 'row2')
+        const age = el('select', 'c-age')
+        age.appendChild(Object.assign(document.createElement('option'), { value: '', textContent: 'Alter offen' }))
+        for (let a = 0; a <= 12; a++) age.appendChild(Object.assign(document.createElement('option'), { value: String(a), textContent: a === 0 ? 'unter 1 Jahr' : a + ' Jahre' }))
+        age.value = c.age == null ? '' : String(c.age)
+        const seat = el('select', 'c-seat')
+        ;[['', 'kein Sitz']].concat(Object.keys(SEATS).map(k => [k, SEATS[k]])).forEach(([v, t]) =>
+          seat.appendChild(Object.assign(document.createElement('option'), { value: v, textContent: t })))
+        seat.value = c.seat || ''
+        row.append(age, seat)
+        card.appendChild(row)
+        box.appendChild(card)
+      })
+    }
+
+    function nfRenderCars(list){
+      const box = $('nfCars'); box.innerHTML = ''
+      const dl = $('nfVehList'); dl.innerHTML = ''
+      vehicleSuggestions().forEach(v => dl.appendChild(Object.assign(document.createElement('option'), { value: v })))
+      list.forEach((v, i) => {
+        const card = el('div', 'sub-card')
+        card.appendChild(el('div', 'sub-title', 'Auto ' + (i + 1)))
+        const input = el('input')
+        input.setAttribute('list', 'nfVehList')
+        input.placeholder = 'Kennzeichen / Fahrzeug (Auswahl oder manuell, z.B. Mietauto)'
+        input.value = v
+        card.appendChild(input)
+        box.appendChild(card)
+      })
+    }
+
+    function nfFillDrivers(value){
+      const sel = $('nfDriver'); sel.innerHTML = ''
+      sel.appendChild(Object.assign(document.createElement('option'), { value: '', textContent: '— Später zuweisen —' }))
+      drivers.filter(d => d.is_active).forEach(d => sel.appendChild(Object.assign(document.createElement('option'), {
+        value: d.id, textContent: [d.name, d.vehicle_type, d.license_plate].filter(Boolean).join(' · '),
+      })))
+      sel.value = drivers.some(d => d.id === value && d.is_active) ? value : ''
+    }
+
+    function nfRenderExtras(checked){
+      const main = $('nfDriver').value
+      const box = $('nfExtras'); box.innerHTML = ''
+      drivers.filter(d => d.is_active && d.id !== main).forEach(d => {
+        const lab = el('label'), cb = el('input')
+        cb.type = 'checkbox'; cb.value = d.id; cb.checked = checked.includes(d.id)
+        lab.append(cb, d.name)
+        box.appendChild(lab)
+      })
+      $('nfExtrasWrap').classList.toggle('hidden', !main)
+    }
+
+    function nfMatchedPartner(){
+      const name = nf().client_name.value.trim().toLowerCase()
+      return partners.find(p => p.id === nfPartnerId) || partners.find(p => (p.name || '').trim().toLowerCase() === name) || null
+    }
+
+    // Abhängige Teile aktualisieren: Chips, Terminal, Ziel bei Stundenbuchung, Partner-Hinweis.
+    function nfSync(){
+      const f = nf()
+      const isZrh = f.pickup.value === ZRH_LABEL
+      if (!isZrh) setRadio('terminal', '')
+      $('nfTerminal').classList.toggle('hidden', !isZrh)
+      const t = f.terminal.value
+      $('nfTerminalHint').textContent = t ? 'Treffpunkt im Gast-Link: Terminal ' + t + ', ' + TERMINALS[t].spot : ''
+      $('nfRoute').classList.toggle('hidden', f.booking_type.value === 'stunden')
+      document.querySelectorAll('[data-place-for]').forEach(box => {
+        const field = f[box.dataset.placeFor]
+        box.innerHTML = ''
+        PLACE_PRESETS.forEach(p => {
+          const b = el('button', field.value.trim() === p.value ? 'on' : null, p.label)
+          b.type = 'button'
+          b.onclick = () => { field.value = p.value; nfSync(); nfSave() }
+          box.appendChild(b)
+        })
+      })
+      const chips = $('nfPartnerChips'); chips.innerHTML = ''
+      const mp = nfMatchedPartner()
+      partners.filter(p => p.is_active !== false).forEach(p => {
+        const b = el('button', mp && mp.id === p.id ? 'on' : null, p.name)
+        b.type = 'button'
+        b.onclick = () => { f.client_name.value = p.name; nfPartnerId = p.id; nfSync(); nfSave() }
+        chips.appendChild(b)
+      })
+      $('nfPartnerHint').textContent = !mp ? '' : mp.email
+        ? '✓ Partner erkannt — Tracking-Email an ' + mp.email + ' (jederzeit versendbar, auch vor der Fahrer-Zuweisung).'
+        : 'Partner erkannt, aber keine E-Mail hinterlegt — kein Tracking-Versand möglich.'
+    }
+
+    // Adressvorschläge (OpenStreetMap/Photon, wie in der App) als Datalist.
+    const addrTimers = {}
+    function addrLabel(p){
+      const street = [p.street, p.housenumber].filter(Boolean).join(' ')
+      const place = [p.postcode, p.city || p.name].filter(Boolean).join(' ')
+      const parts = [street || p.name, place !== (street || p.name) ? place : null, p.state, p.country].filter(Boolean)
+      return parts.filter((x, i) => parts[i - 1] !== x).join(', ')
+    }
+    function addrSuggest(input){
+      const q = input.value.trim()
+      clearTimeout(addrTimers[input.name])
+      if (q.length < 2) return
+      addrTimers[input.name] = setTimeout(async () => {
+        try {
+          const res = await fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=6&lang=de&lat=47.5&lon=10.5')
+          const data = await res.json()
+          const dl = $('nfAddr-' + input.name); dl.innerHTML = ''
+          ;(data.features || []).forEach(ft => dl.appendChild(Object.assign(document.createElement('option'), { value: addrLabel(ft.properties) })))
+        } catch (e) { /* ohne Vorschläge weiter */ }
+      }, 300)
+    }
+
+    function openNewOrder(){
+      let draft = null
+      try { draft = JSON.parse(localStorage.getItem(NF_DRAFT_KEY) || 'null') } catch (e) {}
+      // Formular behält seinen Inhalt beim Schließen; nur beim ersten Öffnen den Entwurf laden.
+      if (!openNewOrder.ready){ nfWrite(draft || {}); openNewOrder.ready = true; $('nfDraft').classList.toggle('hidden', !draft) }
+      else { nfFillDrivers(nf().driver_id.value); nfRenderExtras(nfRead().extras); nfSync() }
+      $('nfErr').classList.add('hidden')
+      $('newOverlay').classList.add('show')
+    }
+    function closeNewOrder(){ nfSave(); $('newOverlay').classList.remove('show') }
+
+    function nfError(msg){ $('nfErr').textContent = msg; $('nfErr').classList.remove('hidden') }
+
+    async function submitNewOrder(){
+      const d = nfRead()
+      $('nfErr').classList.add('hidden')
+      if (!d.order_number.trim() || !d.pickup.trim() || !d.passenger_name.trim() || !d.passenger_count) return nfError('Bitte alle Pflichtfelder (*) ausfüllen.')
+      if (d.booking_type === 'strecke' && !d.destination.trim()) return nfError('Bitte ein Ziel angeben.')
+      if (!d.date || !d.time) return nfError('Bitte Datum und Uhrzeit wählen.')
+      const persons = parseInt(d.passenger_count)
+      if (isNaN(persons) || persons < 1) return nfError('Personenanzahl muss mindestens 1 sein.')
+      const price = parsePrice(d.price)
+      if (Number.isNaN(price)) return nfError('Preis bitte als Zahl eingeben, z.B. 120 oder 120,50.')
+      const vehicles = d.vehicles.map(v => v.trim()).filter(Boolean)
+      const mp = nfMatchedPartner()
+      const status = d.driver_id ? 'zugewiesen' : 'offen'
+      const strecke = d.booking_type === 'strecke'
+      const row = {
+        status,
+        booking_type: d.booking_type,
+        order_number: d.order_number.trim().toUpperCase(),
+        client_name: d.client_name.trim() || null,
+        client_phone: d.client_phone.trim() || null,
+        pickup_location: d.pickup.trim(),
+        destination: strecke ? d.destination.trim() : null,
+        terminal: d.pickup === ZRH_LABEL ? d.terminal : null,
+        intermediate_stop: strecke ? (d.intermediate_stop.trim() || null) : null,
+        scheduled_at: viennaToIso(d.date, d.time),
+        scheduled_until: null,
+        passenger_name: d.passenger_name.trim(),
+        passenger_phone: d.passenger_phone.trim() || null,
+        passenger_count: persons,
+        children_count: d.children_count ? parseInt(d.children_count) : null,
+        children_details: d.children.length ? d.children : null,
+        flight_number: d.flight_number.trim().toUpperCase() || null,
+        vehicles: vehicles.length ? vehicles : null,
+        vehicle_plate: vehicles.length ? vehicles.join(', ') : null,
+        price,
+        customer_request: d.customer_request.trim() || null,
+        notes: d.notes.trim() || null,
+        assigned_driver_id: d.driver_id,
+        partner_id: mp ? mp.id : null,
+        tracking_email_enabled: !!(mp && mp.email),
+        tracking_email_to: mp && mp.email ? mp.email : null,
+        created_by: window.Clerk.user.id,
+      }
+      $('nfSubmit').disabled = true
+      try {
+        const created = await api('orders?select=id', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) })
+        const id = created && created[0] && created[0].id
+        if (!id) throw new Error('Auftrag wurde nicht angelegt (keine Berechtigung?)')
+        const hist = [{ order_id: id, previous_status: null, new_status: status, changed_by: row.created_by, change_type: 'creation', details: {} }]
+        if (d.driver_id) hist.push({ order_id: id, previous_status: 'offen', new_status: 'zugewiesen', changed_by: row.created_by, change_type: 'assignment', details: { driver_id: d.driver_id } })
+        await api('order_history', { method: 'POST', body: JSON.stringify(hist) })
+        if (d.driver_id){
+          const team = [{ order_id: id, driver_id: d.driver_id, role: 'haupt' }]
+            .concat(d.extras.filter(x => x !== d.driver_id).map(x => ({ order_id: id, driver_id: x, role: 'gepaeck' })))
+          try { await api('order_drivers', { method: 'POST', body: JSON.stringify(team) }) }
+          catch (e) { toast('Auftrag angelegt, Fahrer-Team aber nicht gespeichert: ' + e.message, true) }
+        }
+        openNewOrder.ready = false
+        nfClearDraft()
+        $('newOverlay').classList.remove('show')
+        toast('Auftrag ' + row.order_number + ' angelegt.')
+        const [y, mo, dd] = d.date.split('-').map(Number)
+        await refresh()
+        selectDay(new Date(y, mo - 1, dd))
+      } catch (e) {
+        nfError('Fehler: ' + e.message)
+      }
+      $('nfSubmit').disabled = false
+    }
+
+    $('newBtn').onclick = openNewOrder
+    $('newClose').onclick = closeNewOrder
+    $('newOverlay').onclick = (e) => { if (e.target === $('newOverlay')) closeNewOrder() }
+    $('newForm').onsubmit = (e) => { e.preventDefault(); submitNewOrder() }
+    $('nfClear').onclick = () => { if (confirm('Alle Eingaben löschen?')) nfReset() }
+    $('nfReset').onclick = (e) => { e.preventDefault(); nfReset() }
+    $('newForm').addEventListener('input', (e) => {
+      const t = e.target, f = nf()
+      if (t === f.client_name) nfPartnerId = null
+      if (['pickup', 'destination', 'intermediate_stop'].includes(t.name)) addrSuggest(t)
+      if (t === f.children_count){
+        const cur = nfRead().children
+        nfRenderChildren(nfResize(cur, t.value, () => ({ age: null, seat: null })))
+      }
+      if (t === f.vehicle_count) nfRenderCars(nfResize(nfRead().vehicles, t.value, () => ''))
+      nfSync(); nfSave()
+    })
+    $('newForm').addEventListener('change', (e) => {
+      if (e.target === nf().driver_id) nfRenderExtras(nfRead().extras)
+      nfSync(); nfSave()
+    })
 
     // ---------------- Login (Clerk) ----------------
     function show(viewId){
@@ -891,6 +1383,8 @@
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null }
       try { await window.Clerk.signOut() } catch (e) {}
       orders = []; sessions = []; dayOrders = []
+      // Entwurf enthält Gastdaten → beim Abmelden nicht im Browser lassen.
+      nfClearDraft(); openNewOrder.ready = false; $('newOverlay').classList.remove('show')
       showCredentials()
     }
 

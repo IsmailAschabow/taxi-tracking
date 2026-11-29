@@ -64,7 +64,11 @@
       width:300px; cursor:pointer; transition:box-shadow .15s; }
     .ride:hover { box-shadow:0 4px 14px rgba(0,0,0,.10); }
     .ride .time { font-size:14px; color:var(--muted); margin-bottom:8px; }
-    .ride .name { font-size:20px; font-weight:700; margin-bottom:14px; }
+    .ride .name { font-size:20px; font-weight:700; margin-bottom:8px; }
+    /* Abholort → Ziel direkt auf der Karte (ohne Aufklappen) */
+    .ride .rt { display:flex; flex-direction:column; gap:3px; margin-bottom:14px; }
+    .ride .rt-row { display:flex; align-items:flex-start; gap:8px; font-size:14px; color:var(--sub); line-height:1.35; }
+    .ride .rt-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
     .pill { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:600;
       padding:6px 14px; border-radius:20px; }
     .pill .pdot { width:6px; height:6px; border-radius:50%; }
@@ -73,6 +77,8 @@
     .st-angekommen { background:var(--greenbg); color:var(--green); }
     .st-an_bord { background:var(--indigobg); color:var(--indigo); }
     .st-abgeschlossen { background:var(--greenbg); color:var(--green); }
+    .st-offen, .st-zugewiesen, .st-abgelehnt { background:#f1f5f9; color:var(--sub); }
+    .brand-logo { display:block; height:60px; width:auto; max-width:80%; margin:0 auto 12px; }
     .empty { color:var(--muted); font-size:14px; padding:24px 0; }
     .loading { color:var(--muted); font-size:14px; padding:24px 0; }
 
@@ -199,7 +205,7 @@
       <div class="pcard drv hidden" id="pDriver">
         <div id="pPhoto"></div>
         <div class="hello" id="pHello"></div>
-        <div class="hello-sub">Ich bin heute Ihr Fahrer.</div>
+        <div class="hello-sub" id="pHelloSub">Ich bin heute Ihr Fahrer.</div>
       </div>
       <div class="pcard hidden" id="pDetails">
         <div class="lbl">Fahrt im Überblick</div>
@@ -216,7 +222,7 @@
         <div id="pTermHint" class="hint-right hidden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="pTermHintText"></span></div>
       </div>
       <div class="pcard hidden" id="pContact">
-        <div class="lbl">Kontakt zum Fahrer</div>
+        <div class="lbl" id="pContactLbl">Kontakt zum Fahrer</div>
         <a class="call" id="pCall" href="#">Fahrer anrufen</a>
       </div>
     </div>
@@ -234,6 +240,8 @@
     }
     const SEATS = { babyschale: 'Babyschale', kindersitz: 'Kindersitz', sitzerhoehung: 'Sitzerhöhung' }
     const API_HEADERS = { 'apikey':SUPABASE_ANON_KEY, 'Authorization':'Bearer '+SUPABASE_ANON_KEY, 'Content-Type':'application/json' }
+    // Noch kein Fahrer bestätigt → Kontakt über Trip Companion.
+    const TC_PHONE = '+4981313566535'
 
     const $ = id => document.getElementById(id)
     function getToken() {
@@ -253,7 +261,7 @@
     function dayKey(d){ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() }
     function fmtTime(iso){ return iso ? new Date(iso).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Vienna'}) : '' }
     function fmtDateLong(d){ return DOW[(d.getDay()+6)%7]+', '+d.getDate()+'. '+MONTHS[d.getMonth()]+' '+d.getFullYear() }
-    function statusLabel(s){ return {angenommen:'Angenommen',unterwegs:'Unterwegs',angekommen:'Angekommen',an_bord:'Gast an Bord',abgeschlossen:'Abgeschlossen'}[s] || s }
+    function statusLabel(s){ return {offen:'Fahrer wird zugeteilt',zugewiesen:'Fahrer wird zugeteilt',abgelehnt:'Fahrer wird zugeteilt',angenommen:'Angenommen',unterwegs:'Unterwegs',angekommen:'Angekommen',an_bord:'Gast an Bord',abgeschlossen:'Abgeschlossen'}[s] || s }
     function initials(n){ return (n||'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase() || '·' }
     function withTerminal(loc, t){ return (loc || '—') + (t ? ' · Terminal ' + t + (TERMINALS[t] ? ', ' + TERMINALS[t].spot : '') : '') }
 
@@ -367,6 +375,16 @@
           ? fmtTime(o.scheduled_at)+' – '+fmtTime(o.scheduled_until) : fmtTime(o.scheduled_at)
         const t = document.createElement('div'); t.className = 'time'; t.textContent = time
         const n = document.createElement('div'); n.className = 'name'; n.textContent = o.passenger_name || 'Gast'
+        // Abholort und Ziel gleich unter dem Namen – ohne Aufklappen.
+        const rt = document.createElement('div'); rt.className = 'rt'
+        const addStop = (color, text) => {
+          const row = document.createElement('div'); row.className = 'rt-row'
+          const dot = document.createElement('span'); dot.className = 'rt-dot'; dot.style.background = color
+          const tx = document.createElement('span'); tx.textContent = text
+          row.append(dot, tx); rt.appendChild(row)
+        }
+        addStop('var(--blue)', withTerminal(o.pickup_location, o.terminal))
+        addStop('var(--green)', o.booking_type === 'stunden' ? 'Stundenbuchung' : (o.destination || '—'))
         const p = document.createElement('span'); p.className = 'pill st-' + o.status
         p.innerHTML = '<span class="pdot" style="background:currentColor"></span>'
         p.append(statusLabel(o.status))
@@ -379,7 +397,7 @@
         r.querySelector('.yes').onclick = () => { if (!o.link_forwarded) setForwarded(o, true) }
         r.querySelector('.no').onclick = () => { if (o.link_forwarded) setForwarded(o, false) }
 
-        c.append(t, n, p, r)
+        c.append(t, n, rt, p, r)
         c.onclick = () => openPopup(o.order_id)
         cards.appendChild(c)
       })
@@ -430,20 +448,24 @@
     }
 
     function fillPopup(o){
-      const stage = o.stage || 1
+      const stage = o.stage ?? 1
       buildSteps($('pSteps'), ['Informiert','Unterwegs','Angekommen'], Math.min(stage, 3), [null, o.unterwegs_at, o.angekommen_at])
       $('pGuestSteps').classList.toggle('hidden', stage < 3)
       buildSteps($('pGSteps'), ['Im Auto','Angekommen'], Math.max(stage - 3, 0), [o.an_bord_at, null])
 
+      const done = o.status === 'abgeschlossen'
       const hasDriver = !!o.driver_first_name
-      const phone = hasDriver ? intlPhone(o.driver_phone) : ''
-      $('pDriver').classList.toggle('hidden', !hasDriver)
-      $('pDetails').classList.toggle('hidden', !hasDriver)
+      // Link schon raus, aber noch kein Fahrer bestätigt.
+      const pending = !done && !hasDriver
+      const phone = hasDriver ? intlPhone(o.driver_phone) : (pending ? TC_PHONE : '')
+      $('pDriver').classList.toggle('hidden', done)
+      $('pDetails').classList.toggle('hidden', done)
       $('pContact').classList.toggle('hidden', !phone)
+      if (!done) $('pSummary').textContent = rideSummary(o)
+      const slot=$('pPhoto')
       if (hasDriver){
         $('pHello').textContent = 'Hallo, ich bin '+o.driver_first_name+'.'
-        $('pSummary').textContent = rideSummary(o)
-        const slot=$('pPhoto')
+        $('pHelloSub').textContent = 'Ich bin heute Ihr Fahrer.'
         const fallback = () => { const fb=document.createElement('div'); fb.className='photo-fb'; fb.textContent=initials(o.driver_first_name); slot.textContent=''; slot.appendChild(fb) }
         slot.textContent=''
         if (o.driver_photo_url){
@@ -451,7 +473,17 @@
           img.onerror=fallback
           slot.appendChild(img)
         } else fallback()
-        if (phone){ $('pCall').href='tel:'+phone; $('pCall').textContent='Fahrer anrufen · '+phone }
+      } else if (pending){
+        $('pHello').textContent = 'Fahrer wird in Kürze zugeteilt.'
+        $('pHelloSub').textContent = 'Name und Foto erscheinen hier, sobald die Fahrt bestätigt ist.'
+        slot.textContent=''
+        const logo=document.createElement('img'); logo.className='brand-logo'; logo.src='logo.webp'; logo.alt='Trip Companion'
+        slot.appendChild(logo)
+      }
+      if (phone){
+        $('pContactLbl').textContent = hasDriver ? 'Kontakt zum Fahrer' : 'Fragen zur Fahrt?'
+        $('pCall').href='tel:'+phone
+        $('pCall').textContent=(hasDriver ? 'Fahrer anrufen · ' : 'Trip Companion anrufen · ')+(phone === TC_PHONE ? '+49 8131 3566535' : phone)
       }
       $('pPickup').textContent = withTerminal(o.pickup_location, o.terminal)
       const via = o.booking_type!=='stunden' ? (o.intermediate_stop||'').trim() : ''

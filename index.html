@@ -59,6 +59,7 @@
       border: 3px solid var(--greenbg);
     }
     .photo-fb { background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; }
+    .brand-logo { display: block; height: 72px; width: auto; max-width: 80%; margin: 0 auto 14px; }
     .hello { font-size: 22px; font-weight: 700; }
     .hello-sub { font-size: 15px; color: var(--sub); margin-top: 4px; }
 
@@ -190,7 +191,7 @@
       <div class="card driver" id="driverCard">
         <div id="photoSlot"></div>
         <div class="hello" id="hello"></div>
-        <div class="hello-sub">I'll be your driver today.</div>
+        <div class="hello-sub" id="helloSub">I'll be your driver today.</div>
       </div>
 
       <!-- Fahrt im Überblick: Autos, Personen, Kindersitze -->
@@ -212,7 +213,7 @@
       <!-- Warteort (inkl. Terminal) -->
       <div class="card" id="waitCard">
         <div class="wait">
-          <div class="k">I'm waiting for you at</div>
+          <div class="k" id="waitK">I'm waiting for you at</div>
           <div class="v" id="waitLoc"></div>
         </div>
         <img id="waitImg" class="wait-img hidden" alt="Meeting point" />
@@ -221,8 +222,8 @@
 
       <!-- Kontakt -->
       <div class="card" id="contactCard">
-        <div class="label">Need to reach me?</div>
-        <button class="call" id="callBtn" type="button">Call driver<small id="callNum"></small></button>
+        <div class="label" id="contactLabel">Need to reach me?</div>
+        <button class="call" id="callBtn" type="button"><span id="callText">Call driver</span><small id="callNum"></small></button>
       </div>
 
       <div class="foot"><span class="live">● Live</span> · <span id="pollText">updates automatically</span></div>
@@ -278,6 +279,9 @@
       sitzerhoehung: ['Booster seat', 'Booster seats'],
     }
     const API_HEADERS = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }
+    // Solange noch kein Fahrer die Fahrt angenommen hat: Logo + Nummer von Trip Companion.
+    const TC_LOGO = 'partner/logo.webp'
+    const TC_PHONE = '+4981313566535'
 
     function getToken() {
       const q = new URLSearchParams(location.search).get('token')
@@ -321,6 +325,7 @@
       return '+43' + digits
     }
     function prettyPhone(p) {
+      if (p === TC_PHONE) return '+49 8131 3566535'
       const m = p.match(/^\+(43|41|49|423)(\d+)$/)
       return m ? '+' + m[1] + ' ' + m[2] : p
     }
@@ -383,6 +388,16 @@
       if (seats.length) box.append(el('p', 'summary-text', 'For the children we have ' + joinAnd(seats) + ' on board.'))
     }
 
+    function renderLogo() {
+      const slot = $('photoSlot')
+      if (slot.dataset.key === 'logo') return
+      slot.dataset.key = 'logo'
+      slot.textContent = ''
+      const img = document.createElement('img')
+      img.className = 'brand-logo'; img.src = TC_LOGO; img.alt = 'Trip Companion'
+      slot.appendChild(img)
+    }
+
     function renderPhoto(info) {
       const slot = $('photoSlot')
       const key = (info.driver_photo_url || '') + '|' + info.driver_first_name
@@ -409,7 +424,7 @@
       $('content').classList.remove('hidden')
 
       // Fahrer: informed → on his way → arrived; danach Gast: on board → has arrived.
-      const stage = info.stage || 1
+      const stage = info.stage ?? 1
       setSteps('step', 3, Math.min(stage, 3), stage <= 3)
       $('guestBlock').classList.toggle('hidden', stage < 3)
       setSteps('gstep', 2, Math.max(stage - 3, 0), true)
@@ -446,16 +461,19 @@
         $('dest').textContent = enLoc(info.destination)
       }
 
+      const done = stage >= 5
       const hasDriver = !!info.driver_first_name
-      // Fahrerkarte / Überblick / Warteort nur zeigen, wenn Fahrerdaten vorhanden.
-      $('driverCard').classList.toggle('hidden', !hasDriver)
-      $('detailsCard').classList.toggle('hidden', !hasDriver)
-      $('waitCard').classList.toggle('hidden', !hasDriver)
+      // Link schon verschickt, aber noch kein Fahrer hat angenommen (stage 0).
+      const pending = !done && !hasDriver
+      // Nach Abschluss keine Fahrer-/Warteort-Infos mehr.
+      $('driverCard').classList.toggle('hidden', done)
+      $('detailsCard').classList.toggle('hidden', done)
+      $('waitCard').classList.toggle('hidden', done)
 
-      if (hasDriver) {
-        $('hello').textContent = 'Hello, I\'m ' + info.driver_first_name + '.'
+      if (!done) {
         renderSummary(info)
         $('waitLoc').textContent = withTerminal(info.pickup_location, info.terminal)
+        $('waitK').textContent = hasDriver ? "I'm waiting for you at" : 'Your driver will wait for you at'
 
         // Terminal-Foto (ZRH) + Richtungshinweis.
         const term = TERMINALS[info.terminal]
@@ -469,13 +487,24 @@
           wi.classList.add('hidden')
           $('waitHint').classList.add('hidden')
         }
+      }
+      if (hasDriver) {
+        $('hello').textContent = "Hello, I'm " + info.driver_first_name + '.'
+        $('helloSub').textContent = "I'll be your driver today."
         renderPhoto(info)
+      } else if (pending) {
+        $('hello').textContent = 'Your driver will be assigned soon.'
+        $('helloSub').textContent = "You'll see your driver here as soon as the ride is confirmed."
+        renderLogo()
       }
 
       // Kontakt: Anruf mit Ländervorwahl, WhatsApp wird vorgeschlagen.
-      const phone = hasDriver ? intlPhone(info.driver_phone) : ''
+      // Ohne Fahrer: Nummer von Trip Companion.
+      const phone = hasDriver ? intlPhone(info.driver_phone) : (pending ? TC_PHONE : '')
       $('contactCard').classList.toggle('hidden', !phone)
       if (phone) {
+        $('contactLabel').textContent = hasDriver ? 'Need to reach me?' : 'Questions about your ride?'
+        $('callText').textContent = hasDriver ? 'Call driver' : 'Call Trip Companion'
         $('callNum').textContent = prettyPhone(phone)
         $('waBtn').href = 'https://wa.me/' + phone.replace(/\D/g, '')
         $('telBtn').href = 'tel:' + phone
