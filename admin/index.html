@@ -575,7 +575,7 @@
     async function loadOrders(){
       const [o, p, d] = await Promise.all([
         api('orders?select=' + ORDER_SELECT + '&status=in.(' + VISIBLE.join(',') + ')&order=scheduled_at'),
-        api('partners?select=id,name,email,is_active&order=name'),
+        api('partners?select=id,name,email,phone,is_active&order=name'),
         api('drivers?select=id,name,is_active,vehicle_type,license_plate&order=name'),
       ])
       orders = (o || []).map(toView)
@@ -1107,12 +1107,12 @@
       partners.filter(p => p.is_active !== false).forEach(p => {
         const b = el('button', mp && mp.id === p.id ? 'on' : null, p.name)
         b.type = 'button'
-        b.onclick = () => { f.client_name.value = p.name; nfPartnerId = p.id; nfSync(); nfSave() }
+        b.onclick = () => { f.client_name.value = p.name; nfPartnerId = p.id; if (p.phone) f.client_phone.value = p.phone; nfSync(); nfSave() }
         chips.appendChild(b)
       })
       $('nfPartnerHint').textContent = !mp ? '' : mp.email
-        ? '✓ Partner erkannt — Tracking-Email an ' + mp.email + ' (jederzeit versendbar, auch vor der Fahrer-Zuweisung).'
-        : 'Partner erkannt, aber keine E-Mail hinterlegt — kein Tracking-Versand möglich.'
+        ? '✓ Auftraggeber erkannt — Tracking-Email an ' + mp.email + ' (jederzeit versendbar, auch vor der Fahrer-Zuweisung).'
+        : 'Auftraggeber erkannt, aber keine E-Mail hinterlegt — kein Tracking-Versand möglich.'
     }
 
     // Adressvorschläge (OpenStreetMap/Photon, wie in der App) als Datalist.
