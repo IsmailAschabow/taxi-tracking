@@ -321,10 +321,10 @@
       <div class="pcard">
         <div class="lbl">Disposition</div>
         <div class="kv"><span>Auftragsnr.</span><b id="aNr"></b></div>
-        <div class="kv"><span>Hotel</span><b id="aHotel"></b></div>
+        <div class="kv"><span>Auftraggeber</span><b id="aHotel"></b></div>
         <div class="kv"><span>Fahrer</span><b id="aDriver"></b></div>
-        <div class="kv"><span>Tracking-Mail ans Hotel</span><b id="aMail"></b></div>
-        <div class="kv"><span>Hotel → Gast weitergeleitet</span><b id="aFwd"></b></div>
+        <div class="kv"><span>Tracking-Mail an Auftraggeber</span><b id="aMail"></b></div>
+        <div class="kv"><span>Auftraggeber → Gast weitergeleitet</span><b id="aFwd"></b></div>
         <div id="aLinkRow" class="linkrow hidden"><input id="aLink" readonly /><button id="aCopy" type="button">Kopieren</button></div>
       </div>
       <div class="pcard drv hidden" id="pDriver">
@@ -472,7 +472,7 @@
     }
     const SEATS = { babyschale: 'Babyschale', kindersitz: 'Kindersitz', sitzerhoehung: 'Sitzerhöhung' }
     const ORDER_SELECT = [
-      'id','status','order_number','passenger_name','booking_type','scheduled_at','scheduled_until',
+      'id','status','order_number','client_name','passenger_name','booking_type','scheduled_at','scheduled_until',
       'pickup_location','intermediate_stop','destination','terminal','partner_id','passenger_count','children_details','vehicles',
       'tracking_token','tracking_email_sent_at','hotel_link_sent','partner_link_forwarded',
       'unterwegs_at','angekommen_at','an_bord_at',
@@ -866,7 +866,7 @@
       buildSteps($('pGSteps'), ['An Bord','Angekommen'], Math.max(stage - 3, 0), [o.an_bord_at, null])
 
       $('aNr').textContent = o.order_number || '—'
-      $('aHotel').textContent = o.hotel_name || '—'
+      $('aHotel').textContent = o.client_name || o.hotel_name || '—'
       $('aDriver').textContent = o.driver_name
         ? o.driver_name + (o.status === 'zugewiesen' ? ' (noch nicht angenommen)' : o.status === 'abgelehnt' ? ' (abgelehnt)' : '')
         : '—'
