@@ -283,6 +283,8 @@
     // Solange noch kein Fahrer die Fahrt angenommen hat: Logo + Nummer von Trip Companion.
     const TC_LOGO = 'partner/logo.webp'
     const TC_PHONE = '+4915142611227'
+    // Snack-Warenkorb (nur Flughafen-Abholungen). Vorerst deaktiviert – true schaltet ihn wieder ein.
+    const CART_ENABLED = false
 
     function getToken() {
       const q = new URLSearchParams(location.search).get('token')
@@ -542,7 +544,7 @@
       }
 
       // Warenkorb nur bei Abholung vom Flughafen (zum Hotel), nicht umgekehrt.
-      $('cartBtn').classList.toggle('hidden', !info.is_airport_pickup || stage >= 5)
+      $('cartBtn').classList.toggle('hidden', !CART_ENABLED || !info.is_airport_pickup || stage >= 5)
     }
 
     async function poll() {
