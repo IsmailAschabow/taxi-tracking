@@ -414,21 +414,13 @@
 
       <fieldset class="fs"><legend>Flug &amp; Fahrzeug</legend>
         <label>Flugnummer<input name="flight_number" placeholder="z.B. LH1234" style="text-transform:uppercase"></label>
-        <label>Anzahl Autos<input name="vehicle_count" type="number" min="0" max="10" value="1"></label>
+        <label>Anzahl Autos<input name="vehicle_count" type="number" min="1" max="10" value="1"></label>
         <div id="nfCars"></div>
       </fieldset>
 
       <fieldset class="fs"><legend>Sonstiges</legend>
         <label>Kundenwunsch<textarea name="customer_request" placeholder="Wünsche des Kunden..."></textarea></label>
         <label>Notiz für den Fahrer<textarea name="notes" placeholder="z.B. Blitzer, Sondereingang..."></textarea></label>
-      </fieldset>
-
-      <fieldset class="fs"><legend>Zuweisung</legend>
-        <label>Hauptfahrer<select name="driver_id" id="nfDriver"></select></label>
-        <div id="nfExtrasWrap" class="hidden">
-          <label>Weitere Fahrzeuge (Gepäckwagen)</label>
-          <div class="check-list" id="nfExtras"></div>
-        </div>
       </fieldset>
 
       <div id="nfErr" class="login-err hidden" style="margin:4px 0 12px"></div>
@@ -451,7 +443,7 @@
     const VISIBLE = ['offen','zugewiesen','abgelehnt','angenommen','unterwegs','angekommen','an_bord','abgeschlossen']
     // Stufe 0 = noch kein Fahrer hat angenommen (Gast sieht "Your driver will be assigned soon").
     const STAGE = { offen:0, zugewiesen:0, abgelehnt:0, angenommen:1, unterwegs:2, angekommen:3, an_bord:4, abgeschlossen:5 }
-    const TC_PHONE = '+4981313566535'
+    const TC_PHONE = '+4915142611227'
     const ZRH_LABEL = 'Flughafen Zürich (ZRH)'
     // Wie in der App (src/utils/constants.ts): Schnellauswahl Orte + eigene Fahrzeuge.
     const PLACE_PRESETS = [
@@ -550,8 +542,9 @@
         driver_first_name: done || !d ? null : ((d.first_name || '').trim() || (d.name || '').split(' ')[0]),
         driver_phone: done || !d ? null : d.phone,
         driver_photo_url: done || !d ? null : d.profile_photo_url,
-        car_count: Math.max(veh.length, 1 + team),
-        luggage_cars: Math.max(vehLuggage, team),
+        // Autos im Auftrag sind maßgeblich; nur alte Aufträge ohne Liste: Hauptfahrer + Team.
+        car_count: veh.length ? veh.length : 1 + team,
+        luggage_cars: veh.length ? vehLuggage : team,
         child_seats: (Array.isArray(o.children_details) ? o.children_details : []).map(c => c && c.seat).filter(Boolean),
       })
     }
@@ -904,7 +897,7 @@
       if (phone){
         $('pContactLbl').textContent = hasDriver ? 'Kontakt zum Fahrer' : 'Fragen zur Fahrt? (Gast sieht diese Nummer)'
         $('pCall').href = 'tel:' + phone
-        $('pCall').textContent = (hasDriver ? 'Fahrer anrufen · ' : 'Trip Companion anrufen · ') + (phone === TC_PHONE ? '+49 8131 3566535' : phone)
+        $('pCall').textContent = (hasDriver ? 'Fahrer anrufen · ' : 'Trip Companion anrufen · ') + (phone === TC_PHONE ? '+49 151 42611227' : phone)
       }
       $('pPickup').textContent = withTerminal(o.pickup_location, o.terminal)
       const via = o.booking_type !== 'stunden' ? (o.intermediate_stop || '').trim() : ''
@@ -984,10 +977,11 @@
           seat: r.querySelector('.c-seat').value || null,
         })),
         flight_number: f.flight_number.value, vehicle_count: f.vehicle_count.value,
-        vehicles: [...$('nfCars').querySelectorAll('select')].map(i => i.value),
+        cars: [...$('nfCars').querySelectorAll('.sub-card')].map(c => ({
+          type: c.querySelector('.car-type').value,
+          driver: c.querySelector('.car-driver').value || null,
+        })),
         customer_request: f.customer_request.value, notes: f.notes.value,
-        driver_id: f.driver_id.value || null,
-        extras: [...$('nfExtras').querySelectorAll('input:checked')].map(c => c.value),
       }
     }
 
@@ -1003,10 +997,11 @@
       f.passenger_count.value = d.passenger_count || '1'
       f.children_count.value = d.children_count || ''
       f.vehicle_count.value = d.vehicle_count != null && d.vehicle_count !== '' ? d.vehicle_count : '1'
-      nfFillDrivers(d.driver_id || '')
       nfRenderChildren(d.children || [])
-      nfRenderCars(d.vehicles && d.vehicles.length ? d.vehicles : [''])
-      nfRenderExtras(d.extras || [])
+      // Ältere Entwürfe hatten nur "vehicles" (Liste von Texten) + driver_id.
+      const cars = Array.isArray(d.cars) && d.cars.length ? d.cars
+        : (d.vehicles && d.vehicles.length ? d.vehicles : ['']).map((v, i) => ({ type: vehicleType(v) || 'V-Klasse', driver: i === 0 ? (d.driver_id || null) : null }))
+      nfRenderCars(cars)
       nfSync()
     }
 
@@ -1041,41 +1036,27 @@
       })
     }
 
+    // Pro Auto: Fahrzeugart + Fahrer (oder später). Hauptfahrer = erstes Auto mit Fahrer.
     function nfRenderCars(list){
       const box = $('nfCars'); box.innerHTML = ''
-      list.forEach((v, i) => {
+      list.forEach((c, i) => {
         const card = el('div', 'sub-card')
         card.appendChild(el('div', 'sub-title', 'Auto ' + (i + 1)))
-        const sel = el('select')
-        const cur = vehicleType(v)
-        const opts = [['', '— Fahrzeugart wählen —']].concat(VEHICLE_TYPES.map(t => [t, t]))
-        if (cur && !VEHICLE_TYPES.includes(cur)) opts.push([cur, cur + ' (bisher)'])
-        opts.forEach(([val, txt]) => sel.appendChild(Object.assign(document.createElement('option'), { value: val, textContent: txt })))
-        sel.value = cur
-        card.appendChild(sel)
+        const row = el('div', 'row2')
+        const type = el('select', 'car-type')
+        const cur = vehicleType(c.type)
+        const opts = VEHICLE_TYPES.map(t => [t, t])
+        if (cur && !VEHICLE_TYPES.includes(cur)) opts.unshift(['', cur + ' (bisher) – bitte wählen'])
+        opts.forEach(([val, txt]) => type.appendChild(Object.assign(document.createElement('option'), { value: val, textContent: txt })))
+        type.value = VEHICLE_TYPES.includes(cur) ? cur : (cur ? '' : 'V-Klasse')
+        const drv = el('select', 'car-driver')
+        drv.appendChild(Object.assign(document.createElement('option'), { value: '', textContent: '— Später zuweisen —' }))
+        drivers.filter(d => d.is_active).forEach(d => drv.appendChild(Object.assign(document.createElement('option'), { value: d.id, textContent: d.name })))
+        drv.value = drivers.some(d => d.id === c.driver && d.is_active) ? c.driver : ''
+        row.append(type, drv)
+        card.appendChild(row)
         box.appendChild(card)
       })
-    }
-
-    function nfFillDrivers(value){
-      const sel = $('nfDriver'); sel.innerHTML = ''
-      sel.appendChild(Object.assign(document.createElement('option'), { value: '', textContent: '— Später zuweisen —' }))
-      drivers.filter(d => d.is_active).forEach(d => sel.appendChild(Object.assign(document.createElement('option'), {
-        value: d.id, textContent: [d.name, d.vehicle_type, d.license_plate].filter(Boolean).join(' · '),
-      })))
-      sel.value = drivers.some(d => d.id === value && d.is_active) ? value : ''
-    }
-
-    function nfRenderExtras(checked){
-      const main = $('nfDriver').value
-      const box = $('nfExtras'); box.innerHTML = ''
-      drivers.filter(d => d.is_active && d.id !== main).forEach(d => {
-        const lab = el('label'), cb = el('input')
-        cb.type = 'checkbox'; cb.value = d.id; cb.checked = checked.includes(d.id)
-        lab.append(cb, d.name)
-        box.appendChild(lab)
-      })
-      $('nfExtrasWrap').classList.toggle('hidden', !main)
     }
 
     function nfMatchedPartner(){
@@ -1142,7 +1123,7 @@
       try { draft = JSON.parse(localStorage.getItem(NF_DRAFT_KEY) || 'null') } catch (e) {}
       // Formular behält seinen Inhalt beim Schließen; nur beim ersten Öffnen den Entwurf laden.
       if (!openNewOrder.ready){ nfWrite(draft || {}); openNewOrder.ready = true; $('nfDraft').classList.toggle('hidden', !draft) }
-      else { nfFillDrivers(nf().driver_id.value); nfRenderExtras(nfRead().extras); nfSync() }
+      else { nfRenderCars(nfRead().cars); nfSync() }
       $('nfErr').classList.add('hidden')
       $('newOverlay').classList.add('show')
     }
@@ -1160,9 +1141,13 @@
       if (isNaN(persons) || persons < 1) return nfError('Personenanzahl muss mindestens 1 sein.')
       const price = parsePrice(d.price)
       if (Number.isNaN(price)) return nfError('Preis bitte als Zahl eingeben, z.B. 120 oder 120,50.')
-      const vehicles = d.vehicles.map(v => v.trim()).filter(Boolean)
+      if (d.cars.some(c => !VEHICLE_TYPES.includes(c.type))) return nfError('Bitte für jedes Auto die Fahrzeugart wählen.')
+      const carDrivers = d.cars.map(c => c.driver).filter(Boolean)
+      if (new Set(carDrivers).size !== carDrivers.length) return nfError('Ein Fahrer kann nur ein Auto fahren.')
+      const vehicles = d.cars.map(c => c.type)
+      const mainDriver = carDrivers[0] || null
       const mp = nfMatchedPartner()
-      const status = d.driver_id ? 'zugewiesen' : 'offen'
+      const status = mainDriver ? 'zugewiesen' : 'offen'
       const strecke = d.booking_type === 'strecke'
       const row = {
         status,
@@ -1182,12 +1167,12 @@
         children_count: d.children_count ? parseInt(d.children_count) : null,
         children_details: d.children.length ? d.children : null,
         flight_number: d.flight_number.trim().toUpperCase() || null,
-        vehicles: vehicles.length ? vehicles : null,
-        vehicle_plate: vehicles.length ? vehicles.join(', ') : null,
+        vehicles,
+        vehicle_plate: vehicles.join(', '),
         price,
         customer_request: d.customer_request.trim() || null,
         notes: d.notes.trim() || null,
-        assigned_driver_id: d.driver_id,
+        assigned_driver_id: mainDriver,
         partner_id: mp ? mp.id : null,
         tracking_email_enabled: !!(mp && mp.email),
         tracking_email_to: mp && mp.email ? mp.email : null,
@@ -1199,11 +1184,12 @@
         const id = created && created[0] && created[0].id
         if (!id) throw new Error('Auftrag wurde nicht angelegt (keine Berechtigung?)')
         const hist = [{ order_id: id, previous_status: null, new_status: status, changed_by: row.created_by, change_type: 'creation', details: {} }]
-        if (d.driver_id) hist.push({ order_id: id, previous_status: 'offen', new_status: 'zugewiesen', changed_by: row.created_by, change_type: 'assignment', details: { driver_id: d.driver_id } })
+        if (mainDriver) hist.push({ order_id: id, previous_status: 'offen', new_status: 'zugewiesen', changed_by: row.created_by, change_type: 'assignment', details: { driver_id: mainDriver } })
         await api('order_history', { method: 'POST', body: JSON.stringify(hist) })
-        if (d.driver_id){
-          const team = [{ order_id: id, driver_id: d.driver_id, role: 'haupt' }]
-            .concat(d.extras.filter(x => x !== d.driver_id).map(x => ({ order_id: id, driver_id: x, role: 'gepaeck' })))
+        if (mainDriver){
+          const team = d.cars.map((c, i) => ({ c, i })).filter(x => x.c.driver).map(x => ({
+            order_id: id, driver_id: x.c.driver, role: x.c.driver === mainDriver ? 'haupt' : 'gepaeck', car_no: x.i + 1,
+          }))
           try { await api('order_drivers', { method: 'POST', body: JSON.stringify(team) }) }
           catch (e) { toast('Auftrag angelegt, Fahrer-Team aber nicht gespeichert: ' + e.message, true) }
         }
@@ -1234,11 +1220,10 @@
         const cur = nfRead().children
         nfRenderChildren(nfResize(cur, t.value, () => ({ age: null, seat: null })))
       }
-      if (t === f.vehicle_count) nfRenderCars(nfResize(nfRead().vehicles, t.value, () => ''))
+      if (t === f.vehicle_count) nfRenderCars(nfResize(nfRead().cars, Math.max(parseInt(t.value) || 0, 1), () => ({ type: 'V-Klasse', driver: null })))
       nfSync(); nfSave()
     })
     $('newForm').addEventListener('change', (e) => {
-      if (e.target === nf().driver_id) nfRenderExtras(nfRead().extras)
       nfSync(); nfSave()
     })
 

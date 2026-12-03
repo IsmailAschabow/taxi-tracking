@@ -281,7 +281,7 @@
     const API_HEADERS = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }
     // Solange noch kein Fahrer die Fahrt angenommen hat: Logo + Nummer von Trip Companion.
     const TC_LOGO = 'partner/logo.webp'
-    const TC_PHONE = '+4981313566535'
+    const TC_PHONE = '+4915142611227'
 
     function getToken() {
       const q = new URLSearchParams(location.search).get('token')
@@ -325,7 +325,7 @@
       return '+43' + digits
     }
     function prettyPhone(p) {
-      if (p === TC_PHONE) return '+49 8131 3566535'
+      if (p === TC_PHONE) return '+49 151 42611227'
       const m = p.match(/^\+(43|41|49|423)(\d+)$/)
       return m ? '+' + m[1] + ' ' + m[2] : p
     }
@@ -370,10 +370,8 @@
       return t.replace(/[\s-]*(klasse|class)\b/i, '-Class')
     }
     function vehicleList(info) {
+      // Maßgeblich sind die Autos im Auftrag – jeder Fahrer fährt eines davon.
       const types = (info.vehicle_types || []).slice()
-      // Gepäckfahrer im Team ohne eigenen Eintrag im Auftrag zählen als Gepäckwagen.
-      const missing = (info.luggage_cars || 0) - types.filter(t => t === 'luggage').length
-      for (let i = 0; i < missing; i++) types.push('luggage')
       if (!types.length) return null
       // Gleiche Arten zusammenfassen, Gepäckwagen zuletzt: "two V-Classes and one luggage van".
       const order = [], n = {}

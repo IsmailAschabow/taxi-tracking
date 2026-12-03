@@ -241,7 +241,7 @@
     const SEATS = { babyschale: 'Babyschale', kindersitz: 'Kindersitz', sitzerhoehung: 'Sitzerhöhung' }
     const API_HEADERS = { 'apikey':SUPABASE_ANON_KEY, 'Authorization':'Bearer '+SUPABASE_ANON_KEY, 'Content-Type':'application/json' }
     // Noch kein Fahrer bestätigt → Kontakt über Trip Companion.
-    const TC_PHONE = '+4981313566535'
+    const TC_PHONE = '+4915142611227'
 
     const $ = id => document.getElementById(id)
     function getToken() {
@@ -483,7 +483,7 @@
       if (phone){
         $('pContactLbl').textContent = hasDriver ? 'Kontakt zum Fahrer' : 'Fragen zur Fahrt?'
         $('pCall').href='tel:'+phone
-        $('pCall').textContent=(hasDriver ? 'Fahrer anrufen · ' : 'Trip Companion anrufen · ')+(phone === TC_PHONE ? '+49 8131 3566535' : phone)
+        $('pCall').textContent=(hasDriver ? 'Fahrer anrufen · ' : 'Trip Companion anrufen · ')+(phone === TC_PHONE ? '+49 151 42611227' : phone)
       }
       $('pPickup').textContent = withTerminal(o.pickup_location, o.terminal)
       const via = o.booking_type!=='stunden' ? (o.intermediate_stop||'').trim() : ''
