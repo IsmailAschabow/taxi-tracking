@@ -360,25 +360,53 @@
     function count(n, one, many) { return (NUM_WORDS[n] || String(n)) + ' ' + (n === 1 ? one : many) }
     function joinAnd(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] }
 
-    // Fahrt im Überblick als kurzer Fließtext (Autos, Personen, Gepäckwagen, Kindersitze).
+    // Fahrzeugart (aus der App, deutsch) → englisch für den Gast. Kennzeichen kommen nie an.
+    // "V-Klasse" → "V-Class", "luggage" → "luggage van", unbekannt/leer → "vehicle".
+    function vehicleName(t) {
+      t = String(t || '').trim()
+      if (!t) return 'vehicle'
+      if (t === 'luggage') return 'luggage van'
+      return t.replace(/[\s-]*(klasse|class)\b/i, '-Class')
+    }
+    function vehicleList(info) {
+      const types = (info.vehicle_types || []).slice()
+      // Gepäckfahrer im Team ohne eigenen Eintrag im Auftrag zählen als Gepäckwagen.
+      const missing = (info.luggage_cars || 0) - types.filter(t => t === 'luggage').length
+      for (let i = 0; i < missing; i++) types.push('luggage')
+      if (!types.length) return null
+      // Gleiche Arten zusammenfassen, Gepäckwagen zuletzt: "two V-Classes and one luggage van".
+      const order = [], n = {}
+      types.forEach(t => { const k = vehicleName(t); if (!n[k]) { n[k] = 0; order.push(k) } n[k]++ })
+      order.sort((a, b) => (a === 'luggage van') - (b === 'luggage van'))
+      return joinAnd(order.map(k => count(n[k], k, /s$/.test(k) ? k + 'es' : k + 's')))
+    }
+
+    // Fahrt im Überblick als kurzer Fließtext (Fahrzeugart, Personen, Kindersitze).
     function renderSummary(info) {
       const cars = Math.max(info.car_count || 1, 1)
       const pax = info.passenger_count || 0
       const luggage = cars > 1 ? (info.luggage_cars || 0) : 0
+      const vehicles = vehicleList(info)
       const counts = {}
       ;(info.child_seats || []).forEach(s => { if (SEATS[s]) counts[s] = (counts[s] || 0) + 1 })
 
       const box = $('summary')
-      const key = JSON.stringify([cars, pax, luggage, counts])
+      const key = JSON.stringify([cars, pax, luggage, vehicles, counts])
       if (box.dataset.key === key) return
       box.dataset.key = key
       box.textContent = ''
 
-      // z.B. "We'll pick you up with two vehicles for four passengers, one of them a separate luggage vehicle."
-      let s = 'We\'ll pick you up with ' + (cars === 1 ? 'one vehicle' : count(cars, 'vehicle', 'vehicles'))
+      // z.B. "We'll pick you up with one V-Class and one luggage van for four passengers."
+      // Ohne eingetragene Fahrzeuge wie bisher: "... with two vehicles for four passengers, one of them ..."
+      let s = 'We\'ll pick you up with '
+      if (vehicles) {
+        s += vehicles
+      } else {
+        s += cars === 1 ? 'one vehicle' : count(cars, 'vehicle', 'vehicles')
+      }
       if (pax) s += ' for ' + count(pax, 'passenger', 'passengers')
-      if (luggage === 1) s += ', one of them a separate luggage vehicle'
-      else if (luggage > 1) s += ', ' + (NUM_WORDS[luggage] || luggage) + ' of them separate luggage vehicles'
+      if (!vehicles && luggage === 1) s += ', one of them a separate luggage vehicle'
+      else if (!vehicles && luggage > 1) s += ', ' + (NUM_WORDS[luggage] || luggage) + ' of them separate luggage vehicles'
       box.append(el('p', 'summary-text', s + '.'))
 
       // z.B. "For the children we have a booster seat and two baby seats on board."
