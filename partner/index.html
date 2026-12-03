@@ -131,6 +131,9 @@
     .stop .d2 { background:var(--green); }
     .stop .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
     .stop .v { font-size:15px; font-weight:600; }
+    .stop .v-sub { font-size:13px; color:var(--sub); margin-top:2px; }
+    .pwhen { font-size:14px; color:var(--sub); margin:-2px 0 12px; }
+    .pwhen b { color:var(--text); }
     .pterm { width:100%; border-radius:10px; margin-top:14px; display:block; }
     .hint-right { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px;
       background:var(--accent); color:#fff; border-radius:10px; padding:11px 14px; font-size:14px; font-weight:800; letter-spacing:1px; }
@@ -213,8 +216,9 @@
       </div>
       <div class="pcard">
         <div class="lbl">Fahrt</div>
+        <div class="pwhen hidden" id="pWhen"></div>
         <div class="route">
-          <div class="stop"><div class="dot d1"></div><div><div class="k">Abholort</div><div class="v" id="pPickup"></div></div></div>
+          <div class="stop"><div class="dot d1"></div><div><div class="k">Abholort</div><div class="v" id="pPickup"></div><div class="v-sub hidden" id="pFlight"></div></div></div>
           <div class="stop hidden" id="pViaRow"><div class="dot dv"></div><div><div class="k">Zwischenziel</div><div class="v" id="pVia"></div></div></div>
           <div class="stop"><div class="dot d2"></div><div><div class="k" id="pDestK">Zielort</div><div class="v" id="pDest"></div></div></div>
         </div>
@@ -260,6 +264,21 @@
     function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()) }
     function dayKey(d){ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() }
     function fmtTime(iso){ return iso ? new Date(iso).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Vienna'}) : '' }
+    // Abholtag (deutsch) über der Route + Flugnummer unter dem Abholort.
+    function showWhenAndFlight(o){
+      const w = $('pWhen'); w.textContent = ''
+      if (o.scheduled_at){
+        const day = new Date(o.scheduled_at).toLocaleDateString('de-AT', { weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Vienna' })
+        let when = day + ' · ' + fmtTime(o.scheduled_at)
+        if (o.booking_type === 'stunden' && o.scheduled_until) when += ' – ' + fmtTime(o.scheduled_until)
+        const b = document.createElement('b'); b.textContent = when
+        w.append('Abholung: ', b)
+      }
+      w.classList.toggle('hidden', !o.scheduled_at)
+      const flight = String(o.flight_number || '').trim()
+      $('pFlight').textContent = flight ? 'Flug ' + flight.toUpperCase() : ''
+      $('pFlight').classList.toggle('hidden', !flight)
+    }
     function fmtDateLong(d){ return DOW[(d.getDay()+6)%7]+', '+d.getDate()+'. '+MONTHS[d.getMonth()]+' '+d.getFullYear() }
     function statusLabel(s){ return {offen:'Fahrer wird zugeteilt',zugewiesen:'Fahrer wird zugeteilt',abgelehnt:'Fahrer wird zugeteilt',angenommen:'Angenommen',unterwegs:'Unterwegs',angekommen:'Angekommen',an_bord:'Gast an Bord',abgeschlossen:'Abgeschlossen'}[s] || s }
     function initials(n){ return (n||'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase() || '·' }
@@ -486,6 +505,7 @@
         $('pCall').textContent=(hasDriver ? 'Fahrer anrufen · ' : 'Trip Companion anrufen · ')+(phone === TC_PHONE ? '+49 151 42611227' : phone)
       }
       $('pPickup').textContent = withTerminal(o.pickup_location, o.terminal)
+      showWhenAndFlight(o)
       const via = o.booking_type!=='stunden' ? (o.intermediate_stop||'').trim() : ''
       $('pVia').textContent = via
       $('pViaRow').classList.toggle('hidden', !via)
