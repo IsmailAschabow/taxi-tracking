@@ -361,11 +361,12 @@
     function joinAnd(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] }
 
     // Fahrzeugart (aus der App, deutsch) → englisch für den Gast. Kennzeichen kommen nie an.
-    // "V-Klasse" → "V-Class", "luggage" → "luggage van", unbekannt/leer → "vehicle".
+    // "V-Klasse" → "V-Class", "Sedan" → "sedan", "luggage" → "luggage van", unbekannt/leer → "vehicle".
     function vehicleName(t) {
       t = String(t || '').trim()
       if (!t) return 'vehicle'
       if (t === 'luggage') return 'luggage van'
+      if (/^(sedan|limousine)$/i.test(t)) return 'sedan'
       return t.replace(/[\s-]*(klasse|class)\b/i, '-Class')
     }
     function vehicleList(info) {

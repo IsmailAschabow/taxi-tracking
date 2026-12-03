@@ -416,7 +416,6 @@
         <label>Flugnummer<input name="flight_number" placeholder="z.B. LH1234" style="text-transform:uppercase"></label>
         <label>Anzahl Autos<input name="vehicle_count" type="number" min="0" max="10" value="1"></label>
         <div id="nfCars"></div>
-        <datalist id="nfVehList"></datalist>
       </fieldset>
 
       <fieldset class="fs"><legend>Sonstiges</legend>
@@ -460,12 +459,9 @@
       { label: 'Lech', value: 'Lech am Arlberg' },
       { label: 'Aurelio', value: 'Hotel Aurelio, Lech am Arlberg' },
     ]
-    const FLEET = [
-      { plate: 'DAHTC133', type: 'V-Klasse' },
-      { plate: 'DAHTC27', type: 'V-Klasse' },
-      { plate: 'DAHTC41', type: 'S-Klasse' },
-    ]
     const LUGGAGE_VAN = 'Luggage Van'
+    // Auswahl pro Auto – nur die Fahrzeugart, kein Kennzeichen (wie in der App).
+    const VEHICLE_TYPES = ['V-Klasse', 'S-Klasse', 'Sedan', LUGGAGE_VAN]
     const TERMINALS = {
       '1': { img: '../terminal1.jpg', spot: 'at Coffee Shop Spettacolo', hint: 'TO YOUR RIGHT' },
       '2': { img: '../terminal2.jpg', spot: 'at Coffee Stoor', hint: 'TO YOUR RIGHT' },
@@ -963,19 +959,15 @@
       const n = Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s)
       return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN
     }
-    function vehicleSuggestions(){
-      const byPlate = new Map()
-      const add = (plate, type) => {
-        const p = String(plate || '').trim(); if (!p) return
-        const key = p.toUpperCase().replace(/[\s-]/g, '')
-        const t = String(type || '').trim() || null
-        const prev = byPlate.get(key)
-        if (!prev) byPlate.set(key, { plate: p, type: t })
-        else if (!prev.type && t) byPlate.set(key, { plate: prev.plate, type: t })
-      }
-      FLEET.forEach(f => add(f.plate, f.type))
-      drivers.filter(d => d.is_active).forEach(d => add(d.license_plate, d.vehicle_type))
-      return [...byPlate.values()].map(v => v.type ? v.plate + ' – ' + v.type : v.plate).concat([LUGGAGE_VAN])
+    // Ältere Einträge "Kennzeichen – Art" bzw. nur Kennzeichen → nur die Art.
+    const OLD_PLATES = { DAHTC133: 'V-Klasse', DAHTC27: 'V-Klasse', DAHTC41: 'S-Klasse' }
+    function vehicleType(v){
+      const s = String(v || '').trim()
+      if (!s) return ''
+      if (/luggage|gepäck|gepaeck/i.test(s)) return LUGGAGE_VAN
+      const parts = s.split(' – ')
+      if (parts.length > 1) return parts[parts.length - 1].trim()
+      return OLD_PLATES[s.toUpperCase().replace(/[\s-]/g, '')] || s
     }
 
     function nfRead(){
@@ -992,7 +984,7 @@
           seat: r.querySelector('.c-seat').value || null,
         })),
         flight_number: f.flight_number.value, vehicle_count: f.vehicle_count.value,
-        vehicles: [...$('nfCars').querySelectorAll('input')].map(i => i.value),
+        vehicles: [...$('nfCars').querySelectorAll('select')].map(i => i.value),
         customer_request: f.customer_request.value, notes: f.notes.value,
         driver_id: f.driver_id.value || null,
         extras: [...$('nfExtras').querySelectorAll('input:checked')].map(c => c.value),
@@ -1051,16 +1043,16 @@
 
     function nfRenderCars(list){
       const box = $('nfCars'); box.innerHTML = ''
-      const dl = $('nfVehList'); dl.innerHTML = ''
-      vehicleSuggestions().forEach(v => dl.appendChild(Object.assign(document.createElement('option'), { value: v })))
       list.forEach((v, i) => {
         const card = el('div', 'sub-card')
         card.appendChild(el('div', 'sub-title', 'Auto ' + (i + 1)))
-        const input = el('input')
-        input.setAttribute('list', 'nfVehList')
-        input.placeholder = 'Kennzeichen / Fahrzeug (Auswahl oder manuell, z.B. Mietauto)'
-        input.value = v
-        card.appendChild(input)
+        const sel = el('select')
+        const cur = vehicleType(v)
+        const opts = [['', '— Fahrzeugart wählen —']].concat(VEHICLE_TYPES.map(t => [t, t]))
+        if (cur && !VEHICLE_TYPES.includes(cur)) opts.push([cur, cur + ' (bisher)'])
+        opts.forEach(([val, txt]) => sel.appendChild(Object.assign(document.createElement('option'), { value: val, textContent: txt })))
+        sel.value = cur
+        card.appendChild(sel)
         box.appendChild(card)
       })
     }
