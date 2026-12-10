@@ -180,6 +180,12 @@
     /* Fahrzeuge gleich hinter der Abholzeit – ab 2 Autos orange, damit es nicht untergeht. */
     .ride .time { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; }
     .ride .veh { font-size:12px; font-weight:600; color:var(--sub); background:var(--bg); border:1px solid var(--border); border-radius:999px; padding:2px 9px; }
+    /* Alle Fahrer des Auftrags; solange angenommen wird mit Stand pro Fahrer. */
+    .ride .team { font-size:13px; color:var(--sub); margin:-6px 0 12px; line-height:1.5; }
+    .ride .team .ok { color:var(--green); font-weight:600; }
+    .ride .team .no { color:var(--red); font-weight:600; }
+    .ride .team .wait { color:var(--orange); font-weight:600; }
+    .ride .team .cnt { color:var(--muted); }
     .ride .veh.multi { color:var(--orange); background:var(--orangebg); border-color:#fcd34d; font-weight:700; }
     .ride .rt-row { display:flex; align-items:flex-start; gap:8px; font-size:14px; color:var(--sub); line-height:1.35; }
     .ride .rt-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
@@ -472,7 +478,7 @@
       'pickup_location','intermediate_stop','destination','terminal','partner_id','passenger_count','children_details','vehicles',
       'tracking_token','tracking_email_sent_at','hotel_link_sent','partner_link_forwarded',
       'unterwegs_at','angekommen_at','an_bord_at',
-      'partners(name)','drivers!orders_assigned_driver_id_fkey(name,first_name,phone,profile_photo_url)','order_drivers(role)',
+      'partners(name)','drivers!orders_assigned_driver_id_fkey(name,first_name,phone,profile_photo_url)','order_drivers(role,driver_id,car_no,accepted_at,declined_at,drivers(name,first_name))',
     ].join(',')
 
     const $ = id => document.getElementById(id)
@@ -551,6 +557,27 @@
       veh.forEach(v => { if (!counts[v]) { counts[v] = 0; order.push(v) } counts[v]++ })
       const types = order.map(v => (counts[v] > 1 ? counts[v] + '× ' : '') + v).join(' + ')
       return cars + (cars === 1 ? ' Fahrzeug' : ' Fahrzeuge') + (types ? ' · ' + types : '')
+    }
+    // "Fahrer: ✓ Ali  ○ Ben  1/2 angenommen" – Auftrag gilt erst als angenommen, wenn alle angenommen haben.
+    function teamLine(o){
+      const team = (o.order_drivers || []).filter(t => t.driver_id).slice().sort((a, b) => (a.car_no || 99) - (b.car_no || 99))
+      if (!team.length) return null
+      const phase = o.status === 'zugewiesen' || o.status === 'abgelehnt'
+      const box = el('div', 'team')
+      box.append('Fahrer: ')
+      team.forEach((t, i) => {
+        const d = t.drivers || {}
+        const name = String(d.first_name || '').trim() || d.name || 'Fahrer'
+        if (i) box.append('  ·  ')
+        if (!phase){ box.append(name); return }
+        const cls = t.accepted_at ? 'ok' : t.declined_at ? 'no' : 'wait'
+        box.appendChild(el('span', cls, (t.accepted_at ? '✓ ' : t.declined_at ? '✗ ' : '○ ') + name))
+      })
+      if (phase && team.length > 1){
+        const n = team.filter(t => t.accepted_at).length
+        box.appendChild(el('span', 'cnt', '   ' + n + '/' + team.length + ' angenommen'))
+      }
+      return box
     }
     function toast(msg, bad){
       const t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : '')
@@ -747,6 +774,8 @@
           rt.appendChild(row)
         })
         c.append(rt, el('div', 'hotel', o.hotel_name || 'Ohne Hotel'))
+        const tm = teamLine(o)
+        if (tm) c.appendChild(tm)
         const pill = el('span', 'pill st-' + o.status)
         pill.append(el('span', 'pdot'), statusLabel(o.status))
         c.appendChild(pill)
