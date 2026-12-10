@@ -609,6 +609,27 @@
     }
 
     // ---------------- Supabase (mit Clerk-Token → RLS: nur Admin) ----------------
+    // SMS „Neue Fahrt für dich“ an die eingeteilten Fahrer (Edge Function notify-driver-assignment).
+    // Läuft im Hintergrund; Hinweis nur, wenn etwas nicht geklappt hat.
+    async function notifyDrivers(orderId, driverIds){
+      if (!driverIds.length) return
+      try {
+        const tok = await window.Clerk.session.getToken()
+        const res = await fetch(SUPABASE_URL + '/functions/v1/notify-driver-assignment', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order_id: orderId, driver_ids: driverIds }),
+        })
+        const b = await res.json().catch(() => ({}))
+        if (!res.ok || b.error) { toast('SMS an Fahrer nicht gesendet: ' + (b.error || 'HTTP ' + res.status), true); return }
+        if (b.disabled) return
+        const probs = []
+        if (b.skipped && b.skipped.length) probs.push('keine Telefonnummer: ' + b.skipped.join(', '))
+        if (b.failed && b.failed.length) probs.push(b.failed.map(f => f.name + ': ' + f.error).join('; '))
+        if (probs.length) toast('SMS an Fahrer – ' + probs.join(' · '), true)
+      } catch (e) { toast('SMS an Fahrer nicht gesendet: ' + e.message, true) }
+    }
+
     async function api(path, init){
       const tok = await window.Clerk.session.getToken()
       const opts = init || {}
@@ -1255,7 +1276,10 @@
           const team = d.cars.map((c, i) => ({ c, i })).filter(x => x.c.driver).map(x => ({
             order_id: id, driver_id: x.c.driver, role: x.c.driver === mainDriver ? 'haupt' : 'gepaeck', car_no: x.i + 1,
           }))
-          try { await api('order_drivers', { method: 'POST', body: JSON.stringify(team) }) }
+          try {
+            await api('order_drivers', { method: 'POST', body: JSON.stringify(team) })
+            notifyDrivers(id, team.map(t => t.driver_id))
+          }
           catch (e) { toast('Auftrag angelegt, Fahrer-Team aber nicht gespeichert: ' + e.message, true) }
         }
         openNewOrder.ready = false
