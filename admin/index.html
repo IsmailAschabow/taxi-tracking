@@ -645,6 +645,18 @@
     }
 
     // ---------------- Supabase (mit Clerk-Token → RLS: nur Admin) ----------------
+    // Push an die Fahrer (Edge Function send-push baut den Text selbst). Fehler stören den Ablauf nicht.
+    async function sendPush(event, orderId, driverIds){
+      try {
+        const tok = await window.Clerk.session.getToken()
+        await fetch(SUPABASE_URL + '/functions/v1/send-push', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'notify', event, order_id: orderId, driver_ids: driverIds }),
+        })
+      } catch (e) { console.warn('Push fehlgeschlagen', e) }
+    }
+
     async function api(path, init){
       const tok = await window.Clerk.session.getToken()
       const opts = init || {}
@@ -1292,7 +1304,10 @@
           const team = d.cars.map((c, i) => ({ c, i })).filter(x => x.c.driver).map(x => ({
             order_id: id, driver_id: x.c.driver, role: x.c.driver === mainDriver ? 'haupt' : 'gepaeck', car_no: x.i + 1,
           }))
-          try { await api('order_drivers', { method: 'POST', body: JSON.stringify(team) }) }
+          try {
+            await api('order_drivers', { method: 'POST', body: JSON.stringify(team) })
+            sendPush('assigned', id, team.map(t => t.driver_id))
+          }
           catch (e) { toast('Auftrag angelegt, Fahrer-Team aber nicht gespeichert: ' + e.message, true) }
         }
         openNewOrder.ready = false
