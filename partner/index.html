@@ -163,14 +163,14 @@
         <img class="hero-logo" src="logo.webp" alt="Trip Companion – Limousine Service" />
         <div class="hero-div"></div>
         <div>
-          <div class="hero-title">Fahrten-Übersicht</div>
-          <div class="hero-sub">Live-Status Ihrer Gäste</div>
+          <div class="hero-title" data-i18n="title">Fahrten-Übersicht</div>
+          <div class="hero-sub" data-i18n="subtitle">Live-Status Ihrer Gäste</div>
         </div>
       </div>
       <div class="live"><span class="live-dot"></span><span id="liveText">Live</span></div>
     </header>
     <div class="content">
-    <div id="invalid" class="empty hidden">Dieser Link ist ungültig. Bitte wenden Sie sich an Ihren Fahrdienst.</div>
+    <div id="invalid" class="empty hidden" data-i18n="invalid">Dieser Link ist ungültig. Bitte wenden Sie sich an Ihren Fahrdienst.</div>
     <div class="stats hidden" id="stats"></div>
     <div class="day-title" id="dayTitle"></div>
     <div class="day-sub" id="daySub"></div>
@@ -184,7 +184,7 @@
         <div class="cal-grid" id="calGrid"></div>
       </div>
       <div class="main">
-        <div id="listArea"><div class="loading">Fahrten werden geladen…</div></div>
+        <div id="listArea"><div class="loading" data-i18n="loading">Fahrten werden geladen…</div></div>
       </div>
     </div>
     </div>
@@ -197,37 +197,37 @@
     <div class="modal">
       <button class="close" id="closeBtn">×</button>
       <div class="pcard">
-        <div class="steps-title">Fahrer</div>
+        <div class="steps-title" data-i18n="driver">Fahrer</div>
         <div class="steps" id="pSteps"></div>
         <div id="pGuestSteps" class="hidden">
           <div class="steps-gap"></div>
-          <div class="steps-title">Gast</div>
+          <div class="steps-title" data-i18n="guest">Gast</div>
           <div class="steps" id="pGSteps"></div>
         </div>
       </div>
       <div class="pcard drv hidden" id="pDriver">
         <div id="pPhoto"></div>
         <div class="hello" id="pHello"></div>
-        <div class="hello-sub" id="pHelloSub">Ich bin heute Ihr Fahrer.</div>
+        <div class="hello-sub" id="pHelloSub"></div>
       </div>
       <div class="pcard hidden" id="pDetails">
-        <div class="lbl">Fahrt im Überblick</div>
+        <div class="lbl" data-i18n="overview">Fahrt im Überblick</div>
         <div class="summary" id="pSummary"></div>
       </div>
       <div class="pcard">
-        <div class="lbl">Fahrt</div>
+        <div class="lbl" data-i18n="ride">Fahrt</div>
         <div class="pwhen hidden" id="pWhen"></div>
         <div class="route">
-          <div class="stop"><div class="dot d1"></div><div><div class="k">Abholort</div><div class="v" id="pPickup"></div><div class="v-sub hidden" id="pFlight"></div></div></div>
-          <div class="stop hidden" id="pViaRow"><div class="dot dv"></div><div><div class="k">Zwischenziel</div><div class="v" id="pVia"></div></div></div>
-          <div class="stop"><div class="dot d2"></div><div><div class="k" id="pDestK">Zielort</div><div class="v" id="pDest"></div></div></div>
+          <div class="stop"><div class="dot d1"></div><div><div class="k" data-i18n="pickup">Abholort</div><div class="v" id="pPickup"></div><div class="v-sub hidden" id="pFlight"></div></div></div>
+          <div class="stop hidden" id="pViaRow"><div class="dot dv"></div><div><div class="k" data-i18n="via">Zwischenziel</div><div class="v" id="pVia"></div></div></div>
+          <div class="stop"><div class="dot d2"></div><div><div class="k" id="pDestK" data-i18n="dest">Zielort</div><div class="v" id="pDest"></div></div></div>
         </div>
         <img id="pTermImg" class="pterm hidden" alt="Terminal" />
         <div id="pTermHint" class="hint-right hidden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="pTermHintText"></span></div>
       </div>
       <div class="pcard hidden" id="pContact">
-        <div class="lbl" id="pContactLbl">Kontakt zum Fahrer</div>
-        <a class="call" id="pCall" href="#">Fahrer anrufen</a>
+        <div class="lbl" id="pContactLbl"></div>
+        <a class="call" id="pCall" href="#"></a>
       </div>
     </div>
   </div>
@@ -236,13 +236,86 @@
     const SUPABASE_URL = 'https://apmaqbctnpxzkinmaiap.supabase.co'
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwbWFxYmN0bnB4emtpbm1haWFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4NjIxMzUsImV4cCI6MjA5MDQzODEzNX0.kpmLP9h-MCYJi954p1-s7dWvgFrAGGOy6V1KhlZZbTQ'
     const POLL_MS = 15000
-    const DOW = ['Mo','Di','Mi','Do','Fr','Sa','So']
-    const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
+    // Sprache pro Auftraggeber (partners.language, RPC get_partner_language) – Standard Deutsch.
+    const I18N = {
+      de: {
+        locale: 'de-AT', htmlTitle: 'Fahrten-Übersicht',
+        title: 'Fahrten-Übersicht', subtitle: 'Live-Status Ihrer Gäste',
+        invalid: 'Dieser Link ist ungültig. Bitte wenden Sie sich an Ihren Fahrdienst.',
+        loading: 'Fahrten werden geladen…', updated: 'Live · aktualisiert ',
+        dow: ['Mo','Di','Mi','Do','Fr','Sa','So'],
+        months: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+        status: { offen:'Fahrer wird zugeteilt', zugewiesen:'Fahrer wird zugeteilt', abgelehnt:'Fahrer wird zugeteilt', angenommen:'Angenommen', unterwegs:'Unterwegs', angekommen:'Angekommen', an_bord:'Gast an Bord', abgeschlossen:'Abgeschlossen' },
+        seats: { babyschale: 'Babyschale', kindersitz: 'Kindersitz', sitzerhoehung: 'Sitzerhöhung' },
+        rides: n => n === 1 ? '1 Fahrt' : n + ' Fahrten',
+        noRides: 'Keine Fahrten an diesem Tag.', guestFallback: 'Gast', hourly: 'Stundenbuchung',
+        linkSent: 'Link bereits versendet?', yes: 'Ja', no: 'Nein',
+        saveFailed: 'Konnte nicht gespeichert werden. Bitte erneut versuchen.',
+        today: n => n === 1 ? 'Fahrt heute' : 'Fahrten heute',
+        active: n => n === 1 ? 'Fahrt gerade aktiv' : 'Fahrten gerade aktiv',
+        open: n => n === 1 ? 'Link noch nicht an den Gast weitergeleitet' : 'Links noch nicht an Gäste weitergeleitet',
+        driver: 'Fahrer', guest: 'Gast',
+        driverSteps: ['Informiert','Unterwegs','Angekommen'], guestSteps: ['Im Auto','Angekommen'],
+        hello: n => 'Hallo, ich bin ' + n + '.', helloSub: 'Ich bin heute Ihr Fahrer.',
+        pending: 'Fahrer wird in Kürze zugeteilt.', pendingSub: 'Name und Foto erscheinen hier, sobald die Fahrt bestätigt ist.',
+        contactDriver: 'Kontakt zum Fahrer', contactTc: 'Fragen zur Fahrt?',
+        callDriver: 'Fahrer anrufen · ', callTc: 'Trip Companion anrufen · ',
+        overview: 'Fahrt im Überblick', ride: 'Fahrt', pickup: 'Abholort', via: 'Zwischenziel',
+        dest: 'Zielort', booking: 'Buchung', pickupAt: 'Abholung: ', flight: 'Flug ',
+        summary: (cars, pax, luggage, seats) => {
+          let t = 'Abholung mit ' + cars + (cars === 1 ? ' Fahrzeug' : ' Fahrzeugen')
+          if (pax) t += ' für ' + pax + (pax === 1 ? ' Person' : ' Personen')
+          t += '.'
+          if (cars > 1 && luggage > 0) t += luggage === 1 ? ' Davon 1 Fahrzeug nur für das Gepäck.' : ' Davon ' + luggage + ' Fahrzeuge nur für das Gepäck.'
+          if (seats.length) t += ' Kinderausstattung: ' + seats.join(', ') + '.'
+          return t
+        },
+      },
+      en: {
+        locale: 'en-GB', htmlTitle: 'Ride overview',
+        title: 'Ride overview', subtitle: 'Live status of your guests',
+        invalid: 'This link is invalid. Please contact your chauffeur service.',
+        loading: 'Loading rides…', updated: 'Live · updated ',
+        dow: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+        status: { offen:'Driver being assigned', zugewiesen:'Driver being assigned', abgelehnt:'Driver being assigned', angenommen:'Confirmed', unterwegs:'On the way', angekommen:'Arrived', an_bord:'Guest on board', abgeschlossen:'Completed' },
+        seats: { babyschale: 'infant carrier', kindersitz: 'child seat', sitzerhoehung: 'booster seat' },
+        rides: n => n === 1 ? '1 ride' : n + ' rides',
+        noRides: 'No rides on this day.', guestFallback: 'Guest', hourly: 'Hourly booking',
+        linkSent: 'Link already sent to the guest?', yes: 'Yes', no: 'No',
+        saveFailed: 'Could not be saved. Please try again.',
+        today: n => n === 1 ? 'ride today' : 'rides today',
+        active: n => n === 1 ? 'ride currently active' : 'rides currently active',
+        open: n => n === 1 ? 'link not yet forwarded to the guest' : 'links not yet forwarded to guests',
+        driver: 'Driver', guest: 'Guest',
+        driverSteps: ['Informed','On the way','Arrived'], guestSteps: ['In the car','Arrived'],
+        hello: n => 'Hello, I am ' + n + '.', helloSub: 'I am your chauffeur today.',
+        pending: 'A driver will be assigned shortly.', pendingSub: 'Name and photo will appear here once the ride is confirmed.',
+        contactDriver: 'Contact the driver', contactTc: 'Questions about the ride?',
+        callDriver: 'Call driver · ', callTc: 'Call Trip Companion · ',
+        overview: 'Ride overview', ride: 'Ride', pickup: 'Pick-up', via: 'Stopover',
+        dest: 'Destination', booking: 'Booking', pickupAt: 'Pick-up: ', flight: 'Flight ',
+        summary: (cars, pax, luggage, seats) => {
+          let t = 'Pick-up with ' + cars + (cars === 1 ? ' vehicle' : ' vehicles')
+          if (pax) t += ' for ' + pax + (pax === 1 ? ' person' : ' people')
+          t += '.'
+          if (cars > 1 && luggage > 0) t += luggage === 1 ? ' 1 of them for luggage only.' : ' ' + luggage + ' of them for luggage only.'
+          if (seats.length) t += ' Child equipment: ' + seats.join(', ') + '.'
+          return t
+        },
+      },
+    }
+    let L = I18N.de
+    function applyLanguage(lang){
+      L = I18N[lang] || I18N.de
+      document.documentElement.lang = lang === 'en' ? 'en' : 'de'
+      document.title = L.htmlTitle
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = L[el.dataset.i18n] })
+    }
     const TERMINALS = {
       '1': { img: '../terminal1.jpg', spot: 'at Coffee Shop Spettacolo', hint: 'TO YOUR RIGHT' },
       '2': { img: '../terminal2.jpg', spot: 'at Coffee Stoor', hint: 'TO YOUR RIGHT' },
     }
-    const SEATS = { babyschale: 'Babyschale', kindersitz: 'Kindersitz', sitzerhoehung: 'Sitzerhöhung' }
     const API_HEADERS = { 'apikey':SUPABASE_ANON_KEY, 'Authorization':'Bearer '+SUPABASE_ANON_KEY, 'Content-Type':'application/json' }
     // Noch kein Fahrer bestätigt → Kontakt über Trip Companion.
     const TC_PHONE = '+4915142611227'
@@ -263,24 +336,26 @@
 
     function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()) }
     function dayKey(d){ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() }
-    function fmtTime(iso){ return iso ? new Date(iso).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Vienna'}) : '' }
+    function fmtTime(iso){ return iso ? new Date(iso).toLocaleTimeString(L.locale,{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Vienna'}) : '' }
     // Abholtag (deutsch) über der Route + Flugnummer unter dem Abholort.
     function showWhenAndFlight(o){
       const w = $('pWhen'); w.textContent = ''
       if (o.scheduled_at){
-        const day = new Date(o.scheduled_at).toLocaleDateString('de-AT', { weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Vienna' })
+        const day = new Date(o.scheduled_at).toLocaleDateString(L.locale, { weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Vienna' })
         let when = day + ' · ' + fmtTime(o.scheduled_at)
         if (o.booking_type === 'stunden' && o.scheduled_until) when += ' – ' + fmtTime(o.scheduled_until)
         const b = document.createElement('b'); b.textContent = when
-        w.append('Abholung: ', b)
+        w.append(L.pickupAt, b)
       }
       w.classList.toggle('hidden', !o.scheduled_at)
       const flight = String(o.flight_number || '').trim()
-      $('pFlight').textContent = flight ? 'Flug ' + flight.toUpperCase() : ''
+      $('pFlight').textContent = flight ? L.flight + flight.toUpperCase() : ''
       $('pFlight').classList.toggle('hidden', !flight)
     }
-    function fmtDateLong(d){ return DOW[(d.getDay()+6)%7]+', '+d.getDate()+'. '+MONTHS[d.getMonth()]+' '+d.getFullYear() }
-    function statusLabel(s){ return {offen:'Fahrer wird zugeteilt',zugewiesen:'Fahrer wird zugeteilt',abgelehnt:'Fahrer wird zugeteilt',angenommen:'Angenommen',unterwegs:'Unterwegs',angekommen:'Angekommen',an_bord:'Gast an Bord',abgeschlossen:'Abgeschlossen'}[s] || s }
+    function fmtDateLong(d){ return L === I18N.en
+      ? L.dow[(d.getDay()+6)%7]+', '+d.getDate()+' '+L.months[d.getMonth()]+' '+d.getFullYear()
+      : L.dow[(d.getDay()+6)%7]+', '+d.getDate()+'. '+L.months[d.getMonth()]+' '+d.getFullYear() }
+    function statusLabel(s){ return L.status[s] || s }
     function initials(n){ return (n||'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase() || '·' }
     function withTerminal(loc, t){ return (loc || '—') + (t ? ' · Terminal ' + t + (TERMINALS[t] ? ', ' + TERMINALS[t].spot : '') : '') }
 
@@ -301,15 +376,10 @@
       const cars = Math.max(o.car_count || 1, 1)
       const pax = o.passenger_count || 0
       const luggage = o.luggage_cars || 0
-      let t = 'Abholung mit ' + cars + (cars === 1 ? ' Fahrzeug' : ' Fahrzeugen')
-      if (pax) t += ' für ' + pax + (pax === 1 ? ' Person' : ' Personen')
-      t += '.'
-      if (cars > 1 && luggage > 0) t += luggage === 1 ? ' Davon 1 Fahrzeug nur für das Gepäck.' : ' Davon ' + luggage + ' Fahrzeuge nur für das Gepäck.'
       const counts = {}
-      ;(o.child_seats || []).forEach(s => { if (SEATS[s]) counts[s] = (counts[s] || 0) + 1 })
-      const seats = Object.keys(counts).map(k => counts[k] + ' × ' + SEATS[k])
-      if (seats.length) t += ' Kinderausstattung: ' + seats.join(', ') + '.'
-      return t
+      ;(o.child_seats || []).forEach(s => { if (L.seats[s]) counts[s] = (counts[s] || 0) + 1 })
+      const seats = Object.keys(counts).map(k => counts[k] + ' × ' + L.seats[k])
+      return L.summary(cars, pax, luggage, seats)
     }
 
     function toast(msg){
@@ -328,7 +398,7 @@
         const rows = await res.json()
         if (!Array.isArray(rows)) return
         orders = rows
-        $('liveText').textContent = 'Live · aktualisiert ' + fmtTime(new Date().toISOString())
+        $('liveText').textContent = L.updated + fmtTime(new Date().toISOString())
         renderAll()
       } catch(e) { /* nächster Poll */ }
     }
@@ -348,7 +418,7 @@
       } catch(e) {
         o.link_forwarded = prev
         renderList()
-        toast('Konnte nicht gespeichert werden. Bitte erneut versuchen.')
+        toast(L.saveFailed)
       }
     }
 
@@ -359,9 +429,9 @@
     }
 
     function renderCalendar(){
-      $('calTitle').textContent = MONTHS[view.getMonth()]+' '+view.getFullYear()
+      $('calTitle').textContent = L.months[view.getMonth()]+' '+view.getFullYear()
       const grid = $('calGrid'); grid.innerHTML = ''
-      DOW.forEach(d => { const e=document.createElement('div'); e.className='cal-dow'; e.textContent=d; grid.appendChild(e) })
+      L.dow.forEach(d => { const e=document.createElement('div'); e.className='cal-dow'; e.textContent=d; grid.appendChild(e) })
       const first = new Date(view.getFullYear(), view.getMonth(), 1)
       const offset = (first.getDay()+6)%7  // Mo=0
       const start = new Date(first); start.setDate(1-offset)
@@ -384,16 +454,16 @@
     function renderList(){
       $('dayTitle').textContent = fmtDateLong(selected)
       const list = ordersForDay(selected)
-      $('daySub').textContent = list.length ? (list.length===1?'1 Fahrt':list.length+' Fahrten') : ''
+      $('daySub').textContent = list.length ? L.rides(list.length) : ''
       const area = $('listArea')
-      if (list.length===0){ area.innerHTML = '<div class="empty">Keine Fahrten an diesem Tag.</div>'; return }
+      if (list.length===0){ area.innerHTML = ''; const em = document.createElement('div'); em.className = 'empty'; em.textContent = L.noRides; area.appendChild(em); return }
       const cards = document.createElement('div'); cards.className='cards'
       list.forEach(o => {
         const c = document.createElement('div'); c.className='ride'
         const time = o.booking_type==='stunden' && o.scheduled_until
           ? fmtTime(o.scheduled_at)+' – '+fmtTime(o.scheduled_until) : fmtTime(o.scheduled_at)
         const t = document.createElement('div'); t.className = 'time'; t.textContent = time
-        const n = document.createElement('div'); n.className = 'name'; n.textContent = o.passenger_name || 'Gast'
+        const n = document.createElement('div'); n.className = 'name'; n.textContent = o.passenger_name || L.guestFallback
         // Abholort und Ziel gleich unter dem Namen – ohne Aufklappen.
         const rt = document.createElement('div'); rt.className = 'rt'
         const addStop = (color, text) => {
@@ -403,15 +473,18 @@
           row.append(dot, tx); rt.appendChild(row)
         }
         addStop('var(--blue)', withTerminal(o.pickup_location, o.terminal))
-        addStop('var(--green)', o.booking_type === 'stunden' ? 'Stundenbuchung' : (o.destination || '—'))
+        addStop('var(--green)', o.booking_type === 'stunden' ? L.hourly : (o.destination || '—'))
         const p = document.createElement('span'); p.className = 'pill st-' + o.status
         p.innerHTML = '<span class="pdot" style="background:currentColor"></span>'
         p.append(statusLabel(o.status))
 
         const r = document.createElement('div'); r.className = 'remind'
-        r.innerHTML = '<div class="remind-q">Link bereits versendet?</div>'
-          + '<div class="yn"><button class="yn-b yes'+(o.link_forwarded?' on':'')+'">Ja</button>'
-          + '<button class="yn-b no'+(o.link_forwarded?'':' on')+'">Nein</button></div>'
+        r.innerHTML = '<div class="remind-q"></div>'
+          + '<div class="yn"><button class="yn-b yes'+(o.link_forwarded?' on':'')+'"></button>'
+          + '<button class="yn-b no'+(o.link_forwarded?'':' on')+'"></button></div>'
+        r.querySelector('.remind-q').textContent = L.linkSent
+        r.querySelector('.yes').textContent = L.yes
+        r.querySelector('.no').textContent = L.no
         r.onclick = (e) => e.stopPropagation()
         r.querySelector('.yes').onclick = () => { if (!o.link_forwarded) setForwarded(o, true) }
         r.querySelector('.no').onclick = () => { if (o.link_forwarded) setForwarded(o, false) }
@@ -433,10 +506,10 @@
       const moving = recent.filter(o => ['unterwegs','angekommen','an_bord'].includes(o.status)).length
       const open = recent.filter(o => o.status !== 'abgeschlossen' && !o.link_forwarded).length
       const items = [
-        ['var(--blue)', today.length, today.length === 1 ? 'Fahrt heute' : 'Fahrten heute'],
-        ['var(--green)', moving, moving === 1 ? 'Fahrt gerade aktiv' : 'Fahrten gerade aktiv'],
+        ['var(--blue)', today.length, L.today(today.length)],
+        ['var(--green)', moving, L.active(moving)],
       ]
-      if (open) items.push(['#f59e0b', open, open === 1 ? 'Link noch nicht an den Gast weitergeleitet' : 'Links noch nicht an Gäste weitergeleitet'])
+      if (open) items.push(['#f59e0b', open, L.open(open)])
       const box = $('stats'); box.innerHTML = ''
       items.forEach(([color, n, label]) => {
         const s = document.createElement('div'); s.className = 'stat'
@@ -468,9 +541,9 @@
 
     function fillPopup(o){
       const stage = o.stage ?? 1
-      buildSteps($('pSteps'), ['Informiert','Unterwegs','Angekommen'], Math.min(stage, 3), [null, o.unterwegs_at, o.angekommen_at])
+      buildSteps($('pSteps'), L.driverSteps, Math.min(stage, 3), [null, o.unterwegs_at, o.angekommen_at])
       $('pGuestSteps').classList.toggle('hidden', stage < 3)
-      buildSteps($('pGSteps'), ['Im Auto','Angekommen'], Math.max(stage - 3, 0), [o.an_bord_at, null])
+      buildSteps($('pGSteps'), L.guestSteps, Math.max(stage - 3, 0), [o.an_bord_at, null])
 
       const done = o.status === 'abgeschlossen'
       const hasDriver = !!o.driver_first_name
@@ -483,8 +556,8 @@
       if (!done) $('pSummary').textContent = rideSummary(o)
       const slot=$('pPhoto')
       if (hasDriver){
-        $('pHello').textContent = 'Hallo, ich bin '+o.driver_first_name+'.'
-        $('pHelloSub').textContent = 'Ich bin heute Ihr Fahrer.'
+        $('pHello').textContent = L.hello(o.driver_first_name)
+        $('pHelloSub').textContent = L.helloSub
         const fallback = () => { const fb=document.createElement('div'); fb.className='photo-fb'; fb.textContent=initials(o.driver_first_name); slot.textContent=''; slot.appendChild(fb) }
         slot.textContent=''
         if (o.driver_photo_url){
@@ -493,16 +566,16 @@
           slot.appendChild(img)
         } else fallback()
       } else if (pending){
-        $('pHello').textContent = 'Fahrer wird in Kürze zugeteilt.'
-        $('pHelloSub').textContent = 'Name und Foto erscheinen hier, sobald die Fahrt bestätigt ist.'
+        $('pHello').textContent = L.pending
+        $('pHelloSub').textContent = L.pendingSub
         slot.textContent=''
         const logo=document.createElement('img'); logo.className='brand-logo'; logo.src='logo.webp'; logo.alt='Trip Companion'
         slot.appendChild(logo)
       }
       if (phone){
-        $('pContactLbl').textContent = hasDriver ? 'Kontakt zum Fahrer' : 'Fragen zur Fahrt?'
+        $('pContactLbl').textContent = hasDriver ? L.contactDriver : L.contactTc
         $('pCall').href='tel:'+phone
-        $('pCall').textContent=(hasDriver ? 'Fahrer anrufen · ' : 'Trip Companion anrufen · ')+(phone === TC_PHONE ? '+49 151 42611227' : phone)
+        $('pCall').textContent=(hasDriver ? L.callDriver : L.callTc)+(phone === TC_PHONE ? '+49 151 42611227' : phone)
       }
       $('pPickup').textContent = withTerminal(o.pickup_location, o.terminal)
       showWhenAndFlight(o)
@@ -510,10 +583,10 @@
       $('pVia').textContent = via
       $('pViaRow').classList.toggle('hidden', !via)
       if (o.booking_type==='stunden'){
-        $('pDestK').textContent='Buchung'
-        $('pDest').textContent='Stundenbuchung'+(o.scheduled_until?' ('+fmtTime(o.scheduled_at)+' – '+fmtTime(o.scheduled_until)+')':'')
+        $('pDestK').textContent=L.booking
+        $('pDest').textContent=L.hourly+(o.scheduled_until?' ('+fmtTime(o.scheduled_at)+' – '+fmtTime(o.scheduled_until)+')':'')
       } else {
-        $('pDestK').textContent='Zielort'
+        $('pDestK').textContent=L.dest
         $('pDest').textContent = o.destination || '—'
       }
       const term = TERMINALS[o.terminal]
@@ -538,7 +611,12 @@
     $('overlay').onclick=(e)=>{ if(e.target===$('overlay')) closePopup() }
 
     if (!token){ $('layout').classList.add('hidden'); $('invalid').classList.remove('hidden') }
-    else { fetchOrders(); setInterval(fetchOrders, POLL_MS) }
+    else {
+      // Sprache des Auftraggebers holen (fällt auf Deutsch zurück), dann Fahrten laden.
+      fetch(SUPABASE_URL+'/rest/v1/rpc/get_partner_language', { method:'POST', headers: API_HEADERS, body: JSON.stringify({ p_token: token }) })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(lang => { applyLanguage(lang === 'en' ? 'en' : 'de'); fetchOrders(); setInterval(fetchOrders, POLL_MS) })
+    }
   </script>
 </body>
 </html>
